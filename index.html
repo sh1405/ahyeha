@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أحيها — منصة تفاعلية حيّة لإحياء السنن النبوية</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            emeraldDeep: '#0F766E',
+            emeraldBright: '#0D9488',
+            goldMain: '#D97706',
+            goldLight: '#F59E0B',
+            coralGlow: '#FF5A5F',
+            violetSpark: '#8338EC',
+            skyMain: '#0284C7',
+            ivory: '#FAF8F5',
+            sand: '#E7E2D8',
+            charcoal: '#1C1917'
+          },
+          fontFamily: {
+            kufi: ['"Reem Kufi"', 'sans-serif'],
+            amiri: ['"Amiri"', 'serif'],
+            ruqaa: ['"Aref Ruqaa"', 'serif'],
+            sans: ['"IBM Plex Sans Arabic"', 'sans-serif']
+          }
+        }
+      }
+    };
+
+    // جاهز للربط بقاعدة بيانات مشتركة (Supabase) عند إضافة مفاتيح المشروع في بيئة الإنتاج
+    window.AhyehaSync = {
+      async pushSnapshot(supabaseClient) {
+        if (!supabaseClient) return { ok: false, reason: 'no_client' };
+        const payload = {
+          updated_at: new Date().toISOString(),
+          chains: state.chains,
+          approved_sunan: state.approvedSunan,
+          legacy_chains: state.legacyChains
+        };
+        const { error } = await supabaseClient.from('ahyeha_snapshots').upsert(payload);
+        return { ok: !error, error };
+      }
+    };
+
+  </script>
+
+  <!-- Google Fonts: Reem Kufi, Amiri, Aref Ruqaa, IBM Plex Sans Arabic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Reem+Kufi:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    body {
+      background-color: #FAF8F5;
+      color: #1C1917;
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+    }
+    .panel-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background-color: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(6px);
+      padding: 1rem;
+      overflow-y: auto;
+    }
+    .panel-modal.is-open {
+      display: flex;
+    }
+    .panel-card {
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      margin: auto;
+      position: relative;
+    }
+
+    .hero-mesh {
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255, 90, 95, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 86% 16%, rgba(131, 56, 236, 0.13) 0%, transparent 42%),
+        radial-gradient(circle at 50% 82%, rgba(0, 168, 150, 0.14) 0%, transparent 46%),
+        linear-gradient(180deg, #FFFDF9 0%, #FAF8F5 100%);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid #E7E2D8;
+    }
+
+    .logo-halo {
+      animation: pulseHalo 4.2s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    @keyframes pulseHalo {
+      0%, 100% { transform: scale(1); opacity: 0.92; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+
+    .tree-line {
+      position: relative;
+    }
+    .tree-line::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 18px;
+      width: 2px;
+      background: linear-gradient(180deg, #FF5A5F, #FFB703, #00A896, #8338EC);
+      border-radius: 999px;
+    }
+
+    .map-dot {
+      animation: pingDot 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    @keyframes pingDot {
+      0% { transform: scale(1); opacity: 0.85; }
+      75%, 100% { transform: scale(2.2); opacity: 0; }
+    }
+
+    .sincerity-active .privacy-metric {
+      filter: blur(7px);
+      user-select: none;
+    }
+
+    html.night-mode body {
+      background-color: #0b1120;
+      color: #f1f5f9;
+    }
+    html.night-mode .hero-mesh {
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255, 90, 95, 0.16) 0%, transparent 40%),
+        radial-gradient(circle at 86% 16%, rgba(131, 56, 236, 0.18) 0%, transparent 42%),
+        radial-gradient(circle at 50% 82%, rgba(13, 148, 136, 0.18) 0%, transparent 46%),
+        linear-gradient(180deg, #0f172a 0%, #0b1120 100%);
+    }
+    html.night-mode header {
+      background-color: rgba(15, 23, 42, 0.88);
+      border-color: #1e293b;
+    }
+    html.night-mode .glass-card,
+    html.night-mode .bg-white,
+    html.night-mode .bg-white\/60,
+    html.night-mode .bg-white\/70,
+    html.night-mode .bg-white\/85 {
+      background-color: rgba(15, 23, 42, 0.92) !important;
+      border-color: #1e293b !important;
+      color: #f1f5f9 !important;
+    }
+    html.night-mode .bg-ivory {
+      background-color: #111c33 !important;
+      border-color: #243454 !important;
+      color: #e2e8f0 !important;
+    }
+    html.night-mode .border-sand {
+      border-color: #1e293b !important;
+    }
+    html.night-mode .text-charcoal {
+      color: #f8fafc !important;
+    }
+    html.night-mode .text-stone-800,
+    html.night-mode .text-stone-700,
+    html.night-mode .text-stone-600 {
+      color: #cbd5e1 !important;
+    }
+    html.night-mode .text-stone-500 {
+      color: #94a3b8 !important;
+    }
+    html.night-mode input,
+    html.night-mode textarea,
+    html.night-mode select {
+      background-color: #0b1120 !important;
+      color: #f8fafc !important;
+      border-color: #334155 !important;
+    }
+    html.night-mode .tree-line .ring-white {
+      --tw-ring-color: #0f172a;
+    }
+  </style>
+
+
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-5 z-50 hidden max-w-sm rounded-2xl bg-charcoal text-white px-5 py-3.5 shadow-2xl border border-amber-400/40 text-sm font-medium"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-sand">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20 gap-3">
+
+        <!-- Brand Logo: شعلة الوصل الكونية -->
+        <a href="#" class="flex items-center gap-3 group shrink-0">
+          <div class="relative w-14 h-14 flex items-center justify-center">
+            <svg width="56" height="56" viewBox="0 0 80 80" fill="none" class="logo-halo">
+              <defs>
+                <linearGradient id="ringGrad" x1="6" y1="6" x2="74" y2="74" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FF5A5F" />
+                  <stop offset="50%" stop-color="#FFB703" />
+                  <stop offset="100%" stop-color="#8338EC" />
+                </linearGradient>
+                <linearGradient id="flameGrad" x1="40" y1="14" x2="40" y2="50" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFF3B0" />
+                  <stop offset="100%" stop-color="#FF5A5F" />
+                </linearGradient>
+                <linearGradient id="bookGrad" x1="20" y1="50" x2="60" y2="63" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#00BBF9" />
+                  <stop offset="100%" stop-color="#0F766E" />
+                </linearGradient>
+              </defs>
+              <circle cx="40" cy="40" r="33" stroke="url(#ringGrad)" stroke-width="3" stroke-dasharray="12 6" />
+              <path d="M40 15C49 25 52 35 46 45C42 50 38 50 34 45C28 35 31 25 40 15Z" fill="url(#flameGrad)" />
+              <path d="M21 55C28 50 35 50 40 56C45 50 52 50 59 55V62C52 57 45 57 40 63C35 57 28 57 21 62V55Z" fill="url(#bookGrad)" />
+              <circle cx="16" cy="26" r="4.2" fill="#FF5A5F" />
+              <circle cx="64" cy="26" r="4.2" fill="#8338EC" />
+            </svg>
+          </div>
+          <div>
+            <div class="font-kufi text-2xl font-bold tracking-tight bg-gradient-to-l from-emeraldDeep via-violetSpark to-coralGlow bg-clip-text text-transparent">
+              أحيها
+            </div>
+            <div class="font-amiri text-xs text-stone-500 -mt-0.5">نُحْيِي سُنَّتَه، ونَنْشُرُ رَحْمَتَه</div>
+          </div>
+        </a>
+
+        <!-- Navigation Menu (All sections open on click) -->
+        <nav class="hidden lg:flex items-center gap-2 text-sm font-semibold text-stone-700">
+          <button type="button" data-open-panel="addSunnahModal" class="px-3 py-2 rounded-xl hover:bg-emerald-50 hover:text-emeraldDeep transition cursor-pointer">
+            أحيي سنة
+          </button>
+          <button type="button" data-open-panel="libraryModal" class="px-3 py-2 rounded-xl hover:bg-emerald-50 hover:text-emeraldDeep transition cursor-pointer">
+            مكتبة السنن المحيية
+          </button>
+          <button type="button" data-open-panel="chainModal" class="px-3 py-2 rounded-xl hover:bg-emerald-50 hover:text-emeraldDeep transition cursor-pointer">
+            شجرة السلسلة الحيّة
+          </button>
+          <button type="button" data-open-panel="legacyModal" class="px-3 py-2 rounded-xl hover:bg-emerald-50 hover:text-emeraldDeep transition cursor-pointer">
+            الصدقة الجارية
+          </button>
+          <button type="button" data-open-panel="appModal" class="px-3 py-2 rounded-xl hover:bg-emerald-50 hover:text-emeraldDeep transition cursor-pointer">
+            تطبيق أحيها
+          </button>
+        </nav>
+
+        <!-- User Account, Sincerity & Night Mode Crescent Controls -->
+        <div class="flex items-center gap-2">
+          <button
+            id="nightModeToggleBtn"
+            type="button"
+            aria-label="النسخة الليلية"
+            title="النسخة الليلية"
+            class="w-10 h-10 rounded-full flex items-center justify-center border transition cursor-pointer bg-slate-900 border-slate-700 text-amber-300 hover:bg-slate-800"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" />
+            </svg>
+          </button>
+
+          <button
+            id="userAuthBtn"
+            type="button"
+            class="flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition cursor-pointer bg-emerald-50 border-emerald-200 text-emeraldDeep hover:bg-emerald-100"
+          >
+            <span class="w-2 h-2 rounded-full bg-emeraldBright"></span>
+            <span id="userAuthLabel">حساب أحيها</span>
+          </button>
+
+          <button
+            id="sincerityToggleBtn"
+            type="button"
+            class="flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition cursor-pointer bg-amber-50 border-amber-200 text-amber-900 hover:bg-amber-100"
+            title="إخفاء الأرقام والأسماء للخشوع والإخلاص"
+          >
+            <span id="sincerityDot" class="w-2.5 h-2.5 rounded-full bg-goldLight"></span>
+            <span id="sincerityLabel" class="hidden sm:inline">وضع الإخلاص</span>
+            <span class="sm:hidden">الإخلاص</span>
+          </button>
+        </div>
+      </div>
+      <div class="flex lg:hidden items-center gap-2 pb-2.5 overflow-x-auto text-xs font-semibold text-stone-700">
+        <button type="button" data-open-panel="addSunnahModal" class="px-3 py-1.5 rounded-xl bg-ivory border border-sand shrink-0 cursor-pointer">أحيي سنة</button>
+        <button type="button" data-open-panel="libraryModal" class="px-3 py-1.5 rounded-xl bg-ivory border border-sand shrink-0 cursor-pointer">مكتبة السنن المحيية</button>
+        <button type="button" data-open-panel="chainModal" class="px-3 py-1.5 rounded-xl bg-ivory border border-sand shrink-0 cursor-pointer">شجرة السلسلة الحيّة</button>
+        <button type="button" data-open-panel="legacyModal" class="px-3 py-1.5 rounded-xl bg-ivory border border-sand shrink-0 cursor-pointer">الصدقة الجارية</button>
+        <button type="button" data-open-panel="appModal" class="px-3 py-1.5 rounded-xl bg-ivory border border-sand shrink-0 cursor-pointer">تطبيق أحيها</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section (Clean Front Page — Boxes Open on Click) -->
+  <section class="hero-mesh border-b border-sand flex-1 flex items-center">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 w-full">
+      <div class="max-w-4xl mx-auto text-center space-y-6">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-sand shadow-sm text-xs sm:text-sm text-stone-700">
+          <span class="w-2 h-2 rounded-full bg-coralGlow"></span>
+          <span class="font-ruqaa text-base text-violetSpark">سلاسل إحياء متصلة</span>
+          <span>•</span>
+          <span>توثيق علمي وخصوصية تامة</span>
+        </div>
+
+        <h1 class="font-kufi text-4xl sm:text-6xl font-bold text-charcoal leading-tight">
+          منصة <span class="bg-gradient-to-l from-coralGlow via-goldMain to-emeraldDeep bg-clip-text text-transparent">أحيها</span>
+        </h1>
+
+        <p class="font-amiri text-xl sm:text-2xl text-stone-800 leading-relaxed max-w-3xl mx-auto">
+          «أحيها» منصة تفاعلية حيّة لإحياء السنن النبوية التي قلَّ العمل بها أو اندثرت، في سلسلةٍ إحياء متصلة من محييها، لتكون بابًا للأجر الجاري إن شاء الله، وميزانًا يُحفظ فيه أثر كل قلبٍ عمل بها وعلّمها غيره.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button type="button" data-open-panel="libraryModal" class="px-6 py-3 rounded-2xl bg-gradient-to-l from-emeraldDeep to-emeraldBright text-white font-semibold text-sm shadow-lg shadow-emerald-900/15 hover:opacity-95 transition cursor-pointer">
+            انضم إلى سلسلة إحياء سنة
+          </button>
+          <button type="button" data-open-panel="addSunnahModal" class="px-6 py-3 rounded-2xl bg-white border border-sand text-charcoal font-semibold text-sm hover:border-coralGlow/50 transition cursor-pointer">
+            أحيي سُنَّة وتابع نشر سلسلة إحيائك
+          </button>
+        </div>
+
+        <!-- Zeroed Live Counters -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 text-right">
+          <div class="glass-card rounded-3xl p-4">
+            <div class="text-xs text-stone-500">محيون اليوم</div>
+            <div id="statActiveUsers" class="privacy-metric font-kufi text-3xl font-bold text-emeraldDeep mt-1">0</div>
+          </div>
+          <div class="glass-card rounded-3xl p-4">
+            <div class="text-xs text-stone-500">حلقات السلاسل</div>
+            <div id="statTotalChains" class="privacy-metric font-kufi text-3xl font-bold text-coralGlow mt-1">0</div>
+          </div>
+          <div class="glass-card rounded-3xl p-4">
+            <div class="text-xs text-stone-500">الدول المشاركة</div>
+            <div id="statCountries" class="privacy-metric font-kufi text-3xl font-bold text-violetSpark mt-1">0</div>
+          </div>
+          <div class="glass-card rounded-3xl p-4">
+            <div class="text-xs text-stone-500">سنن بانتظار الاعتماد</div>
+            <div id="statPending" class="privacy-metric font-kufi text-3xl font-bold text-goldMain mt-1">0</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-4 text-xs pt-2">
+          <button id="resetAllBtn" type="button" class="text-stone-500 hover:text-emeraldDeep underline underline-offset-4 cursor-pointer">
+            إعادة تصفير البيانات المحلية (0)
+          </button>
+          <span id="currentUserBanner" class="text-emeraldDeep font-semibold hidden"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal: أحيي سنة (Add Sunnah Form) -->
+  <div id="addSunnahModal" class="panel-modal">
+    <div class="bg-white rounded-[2.25rem] border border-sand max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-sand">
+        <div>
+          <span class="font-ruqaa text-coralGlow text-xl">أحيي سُنَّة وتابع نشر سلسلة إحيائك</span>
+          <h2 class="font-kufi text-2xl sm:text-3xl font-bold text-charcoal mt-1">
+            أضف سنة تريد إحياءها وكن مبتدأ سلسلتها
+          </h2>
+          <p class="text-sm text-stone-600 mt-1.5">
+            تُرسل السنة أولًا للإدارة لمراجعتها قبل الاعتماد فإن كانت مقبولة وليست مبتدعة ولا معروفة تعتمد ويصبح صاحبها مبتدأ السلسلة.
+          </p>
+        </div>
+        <button type="button" data-close-panel="addSunnahModal" class="w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 cursor-pointer shrink-0">✕</button>
+      </div>
+
+      <form id="customSunnahForm" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+        <div>
+          <label for="csTitle" class="block text-xs font-bold text-stone-700 mb-1.5">اسم السنة</label>
+          <input id="csTitle" type="text" required placeholder="مثال: الدعاء عند رؤية الهلال أو السحور بتمرات"
+            class="w-full px-4 py-3 rounded-2xl bg-ivory border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30" />
+        </div>
+        <div>
+          <label for="csSource" class="block text-xs font-bold text-stone-700 mb-1.5">المصدر ودرجة الحديث</label>
+          <input id="csSource" type="text" required placeholder="مثال: سنن أبي داود — صحيح / حسن"
+            class="w-full px-4 py-3 rounded-2xl bg-ivory border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30" />
+        </div>
+        <div class="md:col-span-2">
+          <label for="csHadith" class="block text-xs font-bold text-stone-700 mb-1.5">نص الدليل / الحديث</label>
+          <textarea id="csHadith" rows="2" required placeholder="اكتب نص الحديث أو الدليل الموثّق..."
+            class="w-full px-4 py-3 rounded-2xl bg-ivory border border-sand text-sm font-amiri text-lg focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30"></textarea>
+        </div>
+        <div class="md:col-span-2">
+          <label for="csHowTo" class="block text-xs font-bold text-stone-700 mb-1.5">كيفية العمل بها باختصار</label>
+          <input id="csHowTo" type="text" required placeholder="اشرح كيف يطبّقها المسلم عمليًا..."
+            class="w-full px-4 py-3 rounded-2xl bg-ivory border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30" />
+        </div>
+        <div class="md:col-span-2">
+          <label for="csCondition" class="block text-xs font-bold text-stone-700 mb-1.5">الشرط العلمي / قيد مختصر (اختياري)</label>
+          <input id="csCondition" type="text" placeholder="مثال: عند السفر أو في موسم الثمار — للتوثيق قبل الاعتماد"
+            class="w-full px-4 py-3 rounded-2xl bg-ivory border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30" />
+        </div>
+        <div>
+          <label for="csCreator" class="block text-xs font-bold text-stone-700 mb-1.5">اسم المحيي (مبتدأ السلسلة)</label>
+          <input id="csCreator" type="text" placeholder="اختياري — يُخفى إذا اخترت الإخفاء"
+            class="w-full px-4 py-3 rounded-2xl bg-ivory border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30" />
+        </div>
+        <div>
+          <label for="csCountry" class="block text-xs font-bold text-stone-700 mb-1.5">الدولة</label>
+          <input id="csCountry" type="text" required placeholder="مثال: السعودية، مصر، المغرب..."
+            class="w-full px-4 py-3 rounded-2xl bg-ivory border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30" />
+        </div>
+        <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-4 pt-2">
+          <label class="flex items-center gap-2 text-xs text-stone-700 cursor-pointer">
+            <input id="csHideName" type="checkbox" class="w-4 h-4 accent-emeraldDeep rounded cursor-pointer" />
+            <span>إخفاء اسمي عن العامة (الإبقاء على الأثر في السلسلة فقط)</span>
+          </label>
+          <button type="submit" class="px-7 py-3 rounded-2xl bg-gradient-to-l from-coralGlow to-goldMain text-white font-semibold text-sm shadow-md hover:opacity-95 transition cursor-pointer">
+            إرسال السنة للمراجعة الإدارية
+          </button>
+        </div>
+      </form>
+
+      <div id="userPendingBox" class="mt-6 hidden"></div>
+    </div>
+  </div>
+
+  <!-- Modal: مكتبة السنن المحيية -->
+  <div id="libraryModal" class="panel-modal">
+    <div class="bg-white rounded-[2.25rem] border border-sand max-w-6xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-sand mb-6">
+        <div>
+          <span class="font-ruqaa text-emeraldDeep text-xl">سنن أقل شيوعًا وموثّقة</span>
+          <h2 class="font-kufi text-2xl sm:text-3xl font-bold text-charcoal mt-1">مكتبة السنن المحيية</h2>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <select id="occasionFilter" class="px-3.5 py-2.5 rounded-2xl bg-ivory border border-sand text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30">
+            <option value="all">كل السنن</option>
+            <option value="travel">السفر</option>
+            <option value="daily">اليوميات والوضوء</option>
+            <option value="seasonal">المواسم والثمر</option>
+          </select>
+          <input id="searchSunnah" type="search" placeholder="ابحث في السنن..."
+            class="px-4 py-2.5 rounded-2xl bg-ivory border border-sand text-sm w-52 focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30" />
+          <button type="button" data-close-panel="libraryModal" class="w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 cursor-pointer">✕</button>
+        </div>
+      </div>
+      <div id="sunnahGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </div>
+  </div>
+
+  <!-- Modal: شجرة السلسلة الحيّة -->
+  <div id="chainModal" class="panel-modal">
+    <div class="bg-white rounded-[2.25rem] border border-sand max-w-6xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-center justify-between gap-4 pb-5 border-b border-sand mb-6">
+        <div>
+          <span class="font-ruqaa text-violetSpark text-xl">انتقال الأثر من قلبٍ إلى قلب</span>
+          <h2 class="font-kufi text-2xl sm:text-3xl font-bold text-charcoal mt-1">شجرة السلسلة الحيّة</h2>
+        </div>
+        <button type="button" data-close-panel="chainModal" class="w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 cursor-pointer">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-4 space-y-5">
+          <div class="rounded-3xl bg-ivory border border-sand p-5 space-y-4">
+            <div>
+              <label for="treeSunnahSelect" class="block text-xs font-bold text-stone-700 mb-1.5">اختر السنة</label>
+              <select id="treeSunnahSelect" class="w-full px-4 py-2.5 rounded-2xl bg-white border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30"></select>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="rounded-2xl bg-white border border-sand p-2.5">
+                <div class="text-[10px] text-stone-500">الحلقات</div>
+                <div id="treeCount" class="privacy-metric font-kufi text-xl font-bold text-emeraldDeep">0</div>
+              </div>
+              <div class="rounded-2xl bg-white border border-sand p-2.5">
+                <div class="text-[10px] text-stone-500">الدول</div>
+                <div id="treeCountriesCount" class="privacy-metric font-kufi text-xl font-bold text-coralGlow">0</div>
+              </div>
+              <div class="rounded-2xl bg-white border border-sand p-2.5">
+                <div class="text-[10px] text-stone-500">العمق</div>
+                <div id="treeDepthCount" class="privacy-metric font-kufi text-xl font-bold text-violetSpark">0</div>
+              </div>
+            </div>
+
+            <button id="treeStartOrAddBtn" type="button" class="w-full py-3 rounded-2xl bg-emeraldDeep text-white font-semibold text-sm hover:bg-emeraldBright transition cursor-pointer">
+              انضم إلى سلسلة إحياء سنة
+            </button>
+          </div>
+
+          <div class="rounded-3xl bg-ivory border border-sand p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-kufi text-base font-bold text-charcoal">خريطة الانتشار الحيّة</h3>
+              <span class="text-xs text-emeraldDeep font-semibold">متصلة</span>
+            </div>
+            <div class="relative h-44 rounded-2xl bg-gradient-to-br from-emerald-950 via-slate-900 to-indigo-950 overflow-hidden border border-slate-800 flex items-center justify-center">
+              <svg viewBox="0 0 360 160" class="w-full h-full opacity-35">
+                <ellipse cx="180" cy="80" rx="155" ry="62" fill="none" stroke="#94a3b8" stroke-dasharray="4 4" />
+                <line x1="25" y1="80" x2="335" y2="80" stroke="#94a3b8" stroke-dasharray="3 5" />
+                <line x1="180" y1="18" x2="180" y2="142" stroke="#94a3b8" stroke-dasharray="3 5" />
+              </svg>
+              <div id="mapPinsLayer" class="absolute inset-0"></div>
+              <div id="mapEmptyLabel" class="absolute text-xs text-stone-300 bg-black/40 px-3 py-1.5 rounded-full">
+                بانتظار أول حلقة إحياء لتظهر على الخريطة
+              </div>
+            </div>
+            <div id="countriesChips" class="flex flex-wrap gap-1.5 text-xs"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8 rounded-3xl bg-ivory border border-sand p-6 min-h-[380px]">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-sand mb-6">
+            <div>
+              <h3 id="treeTitle" class="font-kufi text-xl font-bold text-charcoal">السلسلة</h3>
+              <p id="treeSubtitle" class="text-xs text-stone-500 mt-0.5">لا توجد حلقات مسجّلة لهذه السنة بعد.</p>
+            </div>
+            <button id="copyInviteBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold hover:bg-amber-100 cursor-pointer">
+              نسخ رابط الدعوة (ref)
+            </button>
+          </div>
+          <div id="treeContainer" class="tree-line space-y-4 pr-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: الصدقة الجارية -->
+  <div id="legacyModal" class="panel-modal">
+    <div class="bg-white rounded-[2.25rem] border border-sand max-w-5xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-center justify-between gap-4 pb-5 border-b border-sand mb-6">
+        <div>
+          <span class="font-ruqaa text-goldMain text-xl">أثرٌ يبقى بعد الرحيل</span>
+          <h2 class="font-kufi text-2xl sm:text-3xl font-bold text-charcoal mt-1">سلاسل الصدقة الجارية للأبناء</h2>
+        </div>
+        <button type="button" data-close-panel="legacyModal" class="w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 cursor-pointer">✕</button>
+      </div>
+
+      <form id="legacyForm" class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+        <input id="legacyLovedOne" type="text" required placeholder="اسم الوالد / العزيز (رحمه الله)"
+          class="px-4 py-3 rounded-2xl bg-ivory border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30" />
+        <input id="legacySunnah" type="text" required placeholder="السنة المهداة"
+          class="px-4 py-3 rounded-2xl bg-ivory border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30" />
+        <button type="submit" class="px-6 py-3 rounded-2xl bg-emeraldDeep text-white font-semibold text-sm hover:bg-emeraldBright transition cursor-pointer">
+          إنشاء سلسلة الصدقة الجارية
+        </button>
+      </form>
+
+      <div id="legacyGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+  </div>
+
+  <!-- Modal: تطبيق أحيها -->
+  <div id="appModal" class="panel-modal">
+    <div class="bg-white rounded-[2.25rem] border border-sand max-w-2xl w-full p-6 sm:p-8 shadow-2xl space-y-6">
+      <div class="flex items-center justify-between gap-4 pb-4 border-b border-sand">
+        <h2 class="font-kufi text-2xl font-bold text-charcoal">تطبيق أحيها</h2>
+        <button type="button" data-close-panel="appModal" class="w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 cursor-pointer">✕</button>
+      </div>
+      <div class="rounded-3xl bg-gradient-to-br from-coralGlow via-goldMain to-violetSpark p-6 text-white flex flex-col sm:flex-row items-center justify-between gap-5">
+        <div class="flex items-center gap-4">
+          <div class="w-20 h-20 rounded-[1.5rem] bg-white/95 shadow-lg flex items-center justify-center shrink-0">
+            <svg width="56" height="56" viewBox="0 0 80 80" fill="none">
+              <defs>
+                <linearGradient id="appRingGrad" x1="6" y1="6" x2="74" y2="74" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FF5A5F" />
+                  <stop offset="50%" stop-color="#FFB703" />
+                  <stop offset="100%" stop-color="#8338EC" />
+                </linearGradient>
+                <linearGradient id="appFlameGrad" x1="40" y1="14" x2="40" y2="50" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFF3B0" />
+                  <stop offset="100%" stop-color="#FF5A5F" />
+                </linearGradient>
+                <linearGradient id="appBookGrad" x1="20" y1="50" x2="60" y2="63" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#00BBF9" />
+                  <stop offset="100%" stop-color="#0F766E" />
+                </linearGradient>
+              </defs>
+              <circle cx="40" cy="40" r="33" stroke="url(#appRingGrad)" stroke-width="3" stroke-dasharray="12 6" />
+              <path d="M40 15C49 25 52 35 46 45C42 50 38 50 34 45C28 35 31 25 40 15Z" fill="url(#appFlameGrad)" />
+              <path d="M21 55C28 50 35 50 40 56C45 50 52 50 59 55V62C52 57 45 57 40 63C35 57 28 57 21 62V55Z" fill="url(#appBookGrad)" />
+              <circle cx="16" cy="26" r="4.2" fill="#FF5A5F" />
+              <circle cx="64" cy="26" r="4.2" fill="#8338EC" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-kufi text-xl font-bold">أحيها على هاتفك</h3>
+            <p class="text-xs sm:text-sm text-white/90 mt-1">ثبّت المنصة على هاتفك أو شارك رابط السلسلة مع من تحب.</p>
+          </div>
+        </div>
+        <button id="appShareBtn" type="button" class="px-5 py-3 rounded-2xl bg-white text-charcoal font-semibold text-sm shadow hover:bg-ivory transition cursor-pointer shrink-0">
+          مشاركة رابط التطبيق
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Learner Modal -->
+  <div id="learnerModal" class="panel-modal">
+    <div class="bg-white rounded-[2rem] border border-sand max-w-md w-full p-6 sm:p-7 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="learnerModalTitle" class="font-kufi text-lg font-bold text-charcoal">إضافة حلقة للسلسلة</h3>
+        <button id="closeLearnerModal" type="button" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 cursor-pointer">✕</button>
+      </div>
+      <form id="learnerForm" class="space-y-3.5">
+        <div>
+          <label for="lnName" class="block text-xs font-bold text-stone-700 mb-1">الاسم (اختياري)</label>
+          <input id="lnName" type="text" placeholder="يُستخدم اسم حسابك تلقائيًا إن تُرك فارغًا"
+            class="w-full px-4 py-2.5 rounded-2xl bg-ivory border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30" />
+        </div>
+        <div>
+          <label for="lnCountry" class="block text-xs font-bold text-stone-700 mb-1">الدولة</label>
+          <input id="lnCountry" type="text" required placeholder="مثال: السعودية"
+            class="w-full px-4 py-2.5 rounded-2xl bg-ivory border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30" />
+        </div>
+        <label class="flex items-center gap-2 text-xs text-stone-600 cursor-pointer">
+          <input id="lnHideName" type="checkbox" class="w-4 h-4 accent-emeraldDeep rounded cursor-pointer" />
+          <span>إخفاء اسمي عن العامة</span>
+        </label>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-emeraldDeep text-white font-semibold text-sm hover:bg-emeraldBright transition cursor-pointer">
+          تأكيد الانضمام إلى السلسلة
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Hidden Admin Modal Gate -->
+  <div id="adminGateModal" class="panel-modal">
+    <div class="bg-white rounded-[2.25rem] border border-sand max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl">
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-sand">
+        <div>
+          <span class="font-ruqaa text-goldMain text-lg">بوابة إدارية سرية</span>
+          <h2 class="font-kufi text-2xl sm:text-3xl font-bold text-charcoal mt-0.5">لوحة إدارة منصة «أحيها»</h2>
+          <p class="text-xs text-stone-500 mt-1">
+            معاينة محلية؛ الحماية الكاملة في الإنتاج تتطلب مصادقة خادم وسياسات RLS.
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="adminLogoutBtn" type="button" class="hidden px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold cursor-pointer">
+            تسجيل الخروج
+          </button>
+          <button id="closeAdminGateModal" type="button" class="w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <div id="adminLoginBox" class="mt-6 max-w-lg mx-auto bg-ivory rounded-3xl border border-sand p-6 space-y-4">
+        <div class="text-center">
+          <h3 class="font-kufi text-lg font-bold text-charcoal">دخول المشرف المعتمد</h3>
+          <p class="text-xs text-stone-500 mt-1">يُقبل فقط البريد الإداري المعتمد مع رمز التحقق.</p>
+        </div>
+        <form id="adminLoginForm" class="space-y-3">
+          <div>
+            <label for="adminEmail" class="block text-xs font-bold text-stone-700 mb-1">البريد الإلكتروني الإداري</label>
+            <input id="adminEmail" type="email" required placeholder="foooz1448@gmail.com"
+              class="w-full px-4 py-2.5 rounded-2xl bg-white border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30" />
+          </div>
+          <div>
+            <label for="adminCode" class="block text-xs font-bold text-stone-700 mb-1">رمز المرور / التحقق</label>
+            <input id="adminCode" type="password" required placeholder="AHYEHA-1448"
+              class="w-full px-4 py-2.5 rounded-2xl bg-white border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-2xl bg-emeraldDeep text-white font-semibold text-sm hover:bg-emeraldBright transition cursor-pointer">
+            فتح لوحة الإدارة
+          </button>
+        </form>
+      </div>
+
+      <div id="adminDashboard" class="hidden mt-6 space-y-6">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="bg-ivory rounded-2xl border border-sand p-4 text-center">
+            <div class="text-xs text-stone-500">بانتظار الاعتماد</div>
+            <div id="adminPendingCount" class="font-kufi text-2xl font-bold text-goldMain mt-1">0</div>
+          </div>
+          <div class="bg-ivory rounded-2xl border border-sand p-4 text-center">
+            <div class="text-xs text-stone-500">المعتمدة والمنشورة</div>
+            <div id="adminApprovedCount" class="font-kufi text-2xl font-bold text-emeraldDeep mt-1">0</div>
+          </div>
+          <div class="bg-ivory rounded-2xl border border-sand p-4 text-center">
+            <div class="text-xs text-stone-500">المرفوضة</div>
+            <div id="adminRejectedCount" class="font-kufi text-2xl font-bold text-rose-700 mt-1">0</div>
+          </div>
+          <div class="bg-ivory rounded-2xl border border-sand p-4 text-center">
+            <div class="text-xs text-stone-500">إدارة البيانات</div>
+            <button id="adminResetLocalBtn" type="button" class="mt-1.5 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-100 cursor-pointer">
+              تصفير الكل (0)
+            </button>
+          </div>
+        </div>
+        <div id="adminSubmissionsList" class="space-y-4"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Account Modal -->
+  <div id="userAuthModal" class="panel-modal">
+    <div class="bg-white rounded-[2rem] border border-sand max-w-lg w-full max-h-[88vh] overflow-y-auto p-6 sm:p-7 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="font-kufi text-xl font-bold text-charcoal">حساب أحيها</h3>
+          <p class="text-xs text-stone-500">لحفظ سلاسل السنن التي أحييتها وروابط الدعوة (ref) والصدقة الجارية.</p>
+        </div>
+        <button id="closeUserAuthModal" type="button" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 cursor-pointer">✕</button>
+      </div>
+
+      <div id="userLoggedOutView">
+        <form id="userAuthForm" class="space-y-3.5">
+          <div>
+            <label for="uaName" class="block text-xs font-bold text-stone-700 mb-1">الاسم أو الاسم الرمزي</label>
+            <input id="uaName" type="text" required placeholder="مثال: محيي السنّة"
+              class="w-full px-4 py-2.5 rounded-2xl bg-ivory border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30" />
+          </div>
+          <div>
+            <label for="uaEmail" class="block text-xs font-bold text-stone-700 mb-1">البريد الإلكتروني</label>
+            <input id="uaEmail" type="email" required placeholder="name@example.com"
+              class="w-full px-4 py-2.5 rounded-2xl bg-ivory border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30" />
+          </div>
+          <label class="flex items-center gap-2 text-xs text-stone-600 cursor-pointer">
+            <input id="uaHidePublic" type="checkbox" class="w-4 h-4 accent-emeraldDeep rounded cursor-pointer" />
+            <span>وضع الإخلاص الافتراضي (إخفاء اسمي عن العامة)</span>
+          </label>
+          <button type="submit" class="w-full py-3 rounded-2xl bg-emeraldDeep text-white font-semibold text-sm hover:bg-emeraldBright transition cursor-pointer">
+            دخول / إنشاء حساب سريع
+          </button>
+        </form>
+      </div>
+
+      <div id="userLoggedInView" class="hidden space-y-4">
+        <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 flex items-center justify-between gap-3">
+          <div>
+            <div id="uaProfileName" class="font-bold text-sm text-emeraldDeep"></div>
+            <div id="uaProfileEmail" class="text-xs text-stone-600"></div>
+          </div>
+          <button id="userLogoutBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-white border border-sand text-xs font-semibold text-rose-700 hover:bg-rose-50 cursor-pointer">
+            خروج
+          </button>
+        </div>
+        <div>
+          <h4 class="font-kufi text-sm font-bold text-charcoal mb-2">السلاسل المرتبطة بحسابك</h4>
+          <div id="userChainsList" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-charcoal text-stone-300 border-t border-stone-800 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="flex flex-col items-center justify-center text-center gap-3">
+        <div id="footerBrandTrigger" class="flex flex-col items-center gap-2 cursor-pointer select-none" title="أحيها">
+          <svg width="46" height="46" viewBox="0 0 80 80" fill="none">
+            <circle cx="40" cy="40" r="34" stroke="#FFB703" stroke-width="3" stroke-dasharray="14 6" />
+            <path d="M40 16C48 25 51 34 45 43C42 47 38 47 35 43C29 34 32 25 40 16Z" fill="#FFE082" />
+            <path d="M21 55C28 50 35 50 40 56C45 50 52 50 59 55V62C52 57 45 57 40 63C35 57 28 57 21 62V55Z" fill="#FFFFFF" />
+            <circle cx="14" cy="24" r="4.5" fill="#FF5A5F" />
+            <circle cx="66" cy="24" r="4.5" fill="#00BBF9" />
+          </svg>
+          <div>
+            <div class="font-kufi text-2xl font-bold text-white">أحيها</div>
+            <div class="font-amiri text-sm text-stone-400">نُحْيِي سُنَّتَه، ونَنْشُرُ رَحْمَتَه</div>
+          </div>
+        </div>
+        <div class="text-xs sm:text-sm text-stone-400 space-y-1">
+          <div>شيرين بنت كاظم بنون</div>
+          <div class="text-stone-500">الثلاثاء 22 ديسمبر 2026 م • 12 رجب 1448 هـ</div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = 'ahyeha_platform_v8';
+    const ADMIN_EMAIL = 'foooz1448@gmail.com';
+    const ADMIN_CODE = 'AHYEHA-1448';
+
+    const COUNTRY_COORDS = {
+      'السعودية': { top: '53%', left: '61%' },
+      'مكة': { top: '54%', left: '60%' },
+      'مصر': { top: '50%', left: '56%' },
+      'المغرب': { top: '49%', left: '44%' },
+      'الجزائر': { top: '48%', left: '49%' },
+      'تونس': { top: '47%', left: '52%' },
+      'الإمارات': { top: '54%', left: '65%' },
+      'قطر': { top: '53%', left: '64%' },
+      'الكويت': { top: '51%', left: '63%' },
+      'الأردن': { top: '49%', left: '59%' },
+      'فلسطين': { top: '49%', left: '58%' },
+      'تركيا': { top: '42%', left: '57%' },
+      'إندونيسيا': { top: '67%', left: '78%' },
+      'ماليزيا': { top: '63%', left: '75%' },
+      'باكستان': { top: '51%', left: '70%' },
+      'بريطانيا': { top: '34%', left: '47%' },
+      'فرنسا': { top: '39%', left: '49%' },
+      'أمريكا': { top: '45%', left: '22%' },
+      'كندا': { top: '32%', left: '21%' }
+    };
+
+    const DEFAULT_SUNAN = [
+      {
+        id: 's_travel_rakatayn',
+        occasion: 'travel',
+        title: 'الصلاة ركعتين في المسجد عند الرجوع من السفر',
+        source: 'متفق عليه (البخاري ومسلم)',
+        grade: 'صحيح',
+        hadith: '«إذا قدم من سفر بدأ بالمسجد فركع ركعتين ثم جلس»',
+        howTo: 'إذا رجعت من سفرك فابدأ بالمسجد فصلِّ ركعتين قبل أن تدخل بيتك.'
+      },
+      {
+        id: 's_shoes_order',
+        occasion: 'daily',
+        title: 'خلع الحذاء باليسار ولبسه باليمين',
+        source: 'صحيح مسلم',
+        grade: 'صحيح',
+        hadith: '«إذا انتعل أحدكم فليبدأ باليمنى، وإذا نزع فليبدأ باليسرى»',
+        howTo: 'ابدأ بالقدم اليمنى عند اللبس، وباليسرى عند الخلع.'
+      },
+      {
+        id: 's_volunteer_other_spot',
+        occasion: 'daily',
+        title: 'التطوّع في غير موضع الفريضة',
+        source: 'صحيح مسلم',
+        grade: 'صحيح',
+        hadith: 'نهيه ﷺ أن يُوصل صلاة بصلاة حتى يتكلم أو يخرج.',
+        howTo: 'افصل بين الفريضة والنافلة بالسلام ثم كلام يسير أو بالانتقال إلى موضع آخر.'
+      },
+      {
+        id: 's_rinsing_one_handful',
+        occasion: 'daily',
+        title: 'المضمضة والاستنشاق من غرفة واحدة',
+        source: 'صحيح البخاري ومسلم',
+        grade: 'صحيح',
+        hadith: 'أنه تمضمض واستنشق من كفٍّ واحدة فعل ذلك ثلاثًا.',
+        howTo: 'خذ غرفة ماء واحدة في كفك فتمضمض من جزء منها واستنشق من الباقي في الوضوء.'
+      },
+      {
+        id: 's_first_fruit_dua',
+        occasion: 'seasonal',
+        title: 'الدعاء عند رؤية باكورة الثمر',
+        source: 'صحيح مسلم',
+        grade: 'صحيح',
+        hadith: '«اللهم بارك لنا في ثمرنا، وبارك لنا في مدينتنا، وبارك لنا في صاعنا، وبارك لنا في مدّنا»',
+        howTo: 'إذا أُتيت بأول ثمار الموسم فادعُ بالبركة في ثمرك وبلدك، ثم ناولها أصغر من يحضرك من الصغار.'
+      }
+    ];
+
+    function initialState() {
+      return {
+        approvedSunan: [],
+        pendingSunan: [],
+        chains: {},
+        legacyChains: [],
+        sincerityMode: false,
+        nightMode: false,
+        selectedSunnahId: DEFAULT_SUNAN[0].id,
+        adminAuthenticated: false,
+        currentUser: null
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return initialState();
+        const parsed = JSON.parse(raw);
+        return { ...initialState(), ...parsed };
+      } catch {
+        return initialState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    let state = loadState();
+    let activeModalParentId = null;
+    let activeModalSunnahId = null;
+    let pendingAuthAction = null;
+    let footerClickCount = 0;
+    let footerClickTimer = null;
+
+    function syncBodyScrollLock() {
+      const anyOpen = document.querySelector('.panel-modal.is-open');
+      document.body.style.overflow = anyOpen ? 'hidden' : '';
+    }
+
+    function openPanelModal(id) {
+      document.querySelectorAll('.panel-modal.is-open').forEach((m) => {
+        if (m.id !== id) m.classList.remove('is-open');
+      });
+      const modal = document.getElementById(id);
+      if (!modal) return;
+      modal.classList.add('is-open');
+      syncBodyScrollLock();
+      if (id === 'libraryModal') renderSunan();
+      if (id === 'chainModal') { populateTreeSelector(); renderChainTree(); }
+      if (id === 'legacyModal') renderLegacy();
+      if (id === 'addSunnahModal') renderPendingUserBox();
+    }
+
+    function closePanelModal(id) {
+      const modal = document.getElementById(id);
+      if (!modal) return;
+      modal.classList.remove('is-open');
+      syncBodyScrollLock();
+    }
+
+    document.querySelectorAll('[data-open-panel]').forEach((btn) => {
+      btn.addEventListener('click', () => openPanelModal(btn.getAttribute('data-open-panel')));
+    });
+
+    document.querySelectorAll('[data-close-panel]').forEach((btn) => {
+      btn.addEventListener('click', () => closePanelModal(btn.getAttribute('data-close-panel')));
+    });
+
+    ['addSunnahModal', 'libraryModal', 'chainModal', 'legacyModal', 'appModal'].forEach((id) => {
+      const el = document.getElementById(id);
+      el.addEventListener('click', (e) => {
+        if (e.target.id === id) closePanelModal(id);
+      });
+    });
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 3400);
+    }
+
+    function getAllSunan() {
+      return [...(state.approvedSunan || []), ...DEFAULT_SUNAN];
+    }
+
+    function requireUserAccount(actionCallback) {
+      if (state.currentUser) {
+        actionCallback();
+        return;
+      }
+      pendingAuthAction = actionCallback;
+      openUserAuthModal();
+      showToast('سجّل دخولك في «حساب أحيها» لحفظ وربط سلسلة السنة بحسابك.');
+    }
+
+    function openUserAuthModal() {
+      renderUserAuthModal();
+      const modal = document.getElementById('userAuthModal');
+      modal.classList.add('is-open');
+      syncBodyScrollLock();
+    }
+
+    function closeUserAuthModal() {
+      const modal = document.getElementById('userAuthModal');
+      modal.classList.remove('is-open');
+      syncBodyScrollLock();
+      pendingAuthAction = null;
+    }
+
+    function renderUserAuthModal() {
+      const loggedOut = document.getElementById('userLoggedOutView');
+      const loggedIn = document.getElementById('userLoggedInView');
+      const banner = document.getElementById('currentUserBanner');
+      const authLabel = document.getElementById('userAuthLabel');
+
+      if (!state.currentUser) {
+        loggedOut.classList.remove('hidden');
+        loggedIn.classList.add('hidden');
+        banner.classList.add('hidden');
+        authLabel.textContent = 'حساب أحيها';
+        return;
+      }
+
+      loggedOut.classList.add('hidden');
+      loggedIn.classList.remove('hidden');
+      authLabel.textContent = state.currentUser.name;
+      banner.textContent = `الحساب النشط: ${state.currentUser.name}`;
+      banner.classList.remove('hidden');
+
+      document.getElementById('uaProfileName').textContent = state.currentUser.name;
+      document.getElementById('uaProfileEmail').textContent = state.currentUser.email;
+
+      const userChains = [];
+      Object.entries(state.chains || {}).forEach(([sunnahId, nodes]) => {
+        const mine = (nodes || []).filter((n) => n.ownerId === state.currentUser.id);
+        if (mine.length) {
+          const sunnah = getAllSunan().find((s) => s.id === sunnahId);
+          userChains.push({ title: sunnah ? sunnah.title : sunnahId, count: mine.length });
+        }
+      });
+
+      const listEl = document.getElementById('userChainsList');
+      listEl.innerHTML = userChains.length
+        ? userChains
+            .map((c) => `<div class="flex items-center justify-between rounded-xl bg-ivory border border-sand px-3.5 py-2.5"><span class="font-semibold text-charcoal">${c.title}</span><span class="text-emeraldDeep font-bold">${c.count} حلقة</span></div>`)
+            .join('')
+        : `<div class="text-stone-500 bg-ivory rounded-xl border border-sand p-3">لم تُسجّل أي سلسلة بحسابك بعد.</div>`;
+    }
+
+    function openAdminGateModal() {
+      renderAdminPanel();
+      const modal = document.getElementById('adminGateModal');
+      modal.classList.add('is-open');
+      syncBodyScrollLock();
+    }
+
+    function closeAdminGateModal() {
+      const modal = document.getElementById('adminGateModal');
+      modal.classList.remove('is-open');
+      syncBodyScrollLock();
+    }
+
+    function renderAdminPanel() {
+      const loginBox = document.getElementById('adminLoginBox');
+      const dashboard = document.getElementById('adminDashboard');
+      const logoutBtn = document.getElementById('adminLogoutBtn');
+
+      if (!state.adminAuthenticated) {
+        loginBox.classList.remove('hidden');
+        dashboard.classList.add('hidden');
+        logoutBtn.classList.add('hidden');
+        return;
+      }
+
+      loginBox.classList.add('hidden');
+      dashboard.classList.remove('hidden');
+      logoutBtn.classList.remove('hidden');
+
+      const pending = (state.pendingSunan || []).filter((s) => s.status === 'pending');
+      const rejected = (state.pendingSunan || []).filter((s) => s.status === 'rejected');
+      const approvedCount = (state.approvedSunan || []).length;
+
+      document.getElementById('adminPendingCount').textContent = pending.length;
+      document.getElementById('adminApprovedCount').textContent = approvedCount;
+      document.getElementById('adminRejectedCount').textContent = rejected.length;
+
+      const list = document.getElementById('adminSubmissionsList');
+      const allSubmissions = state.pendingSunan || [];
+      if (!allSubmissions.length) {
+        list.innerHTML = `<div class="text-center py-8 text-sm text-stone-500 bg-ivory rounded-2xl border border-sand">لا توجد سنن مرسلة للمراجعة حاليًا.</div>`;
+        return;
+      }
+
+      list.innerHTML = allSubmissions
+        .map((s) => {
+          const creatorLabel = s.hideName ? 'محيٍ مخفي' : (s.creator || 'مبتدأ السلسلة');
+          const statusTag =
+            s.status === 'approved'
+              ? '<span class="px-3 py-1 rounded-full bg-emerald-100 text-emeraldDeep text-xs font-bold">معتمدة ومنشورة</span>'
+              : s.status === 'rejected'
+              ? '<span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold">مرفوضة</span>'
+              : '<span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">قيد المراجعة</span>';
+
+          return `
+            <div class="rounded-3xl bg-ivory border border-sand p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 class="font-kufi text-lg font-bold text-charcoal">${s.title}</h4>
+                  <div class="text-xs text-stone-500">${s.source} • المحيي: ${creatorLabel} • ${s.country}</div>
+                </div>
+                ${statusTag}
+              </div>
+              <p class="font-amiri text-base text-emeraldDeep bg-white rounded-2xl p-3 border border-sand">${s.hadith}</p>
+              <p class="text-xs text-stone-600"><strong>كيفية العمل:</strong> ${s.howTo}</p>
+              ${s.rejectionReason ? `<p class="text-xs text-rose-700"><strong>سبب الرفض:</strong> ${s.rejectionReason}</p>` : ''}
+              <div class="flex flex-wrap items-center gap-2 pt-2">
+                ${s.status !== 'approved' ? `<button onclick="approveSubmission('${s.id}')" class="px-4 py-2 rounded-xl bg-emeraldDeep text-white text-xs font-semibold hover:bg-emeraldBright cursor-pointer">اعتماد ونشر السنة</button>` : ''}
+                ${s.status !== 'rejected' ? `<input id="rejectReason_${s.id}" type="text" placeholder="سبب الرفض المختصر (اختياري)" class="px-3 py-2 rounded-xl bg-white border border-sand text-xs flex-1 min-w-[180px]" /><button onclick="rejectSubmission('${s.id}')" class="px-4 py-2 rounded-xl bg-amber-100 text-amber-900 text-xs font-semibold hover:bg-amber-200 cursor-pointer">رفض</button>` : ''}
+                <button onclick="deleteSubmission('${s.id}')" class="px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-100 cursor-pointer">حذف</button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    window.approveSubmission = function (id) {
+      const idx = (state.pendingSunan || []).findIndex((s) => s.id === id);
+      if (idx === -1) return;
+      const item = state.pendingSunan[idx];
+      item.status = 'approved';
+
+      const exists = (state.approvedSunan || []).some((s) => s.id === item.id);
+      if (!exists) {
+        state.approvedSunan.unshift({
+          id: item.id,
+          title: item.title,
+          source: item.source,
+          grade: 'معتمدة إداريًا',
+          hadith: item.hadith,
+          howTo: item.howTo,
+          isCustom: true
+        });
+      }
+
+      if (!state.chains[item.id] || state.chains[item.id].length === 0) {
+        state.chains[item.id] = [
+          {
+            id: 'root_' + item.id,
+            parentId: null,
+            ownerId: item.ownerId || null,
+            name: item.hideName ? '' : (item.creator || 'مبتدأ السلسلة'),
+            hideName: Boolean(item.hideName),
+            country: item.country || 'غير محدد',
+            isRoot: true
+          }
+        ];
+      }
+
+      state.selectedSunnahId = item.id;
+      saveState();
+      populateTreeSelector();
+      renderSunan();
+      renderChainTree();
+      renderPendingUserBox();
+      renderAdminPanel();
+      updateGlobalCounters();
+      showToast('تم اعتماد السنة ونشرها في المكتبة.');
+    };
+
+    window.rejectSubmission = function (id) {
+      const idx = (state.pendingSunan || []).findIndex((s) => s.id === id);
+      if (idx === -1) return;
+      const reasonInput = document.getElementById('rejectReason_' + id);
+      state.pendingSunan[idx].status = 'rejected';
+      state.pendingSunan[idx].rejectionReason = reasonInput ? reasonInput.value.trim() : '';
+      saveState();
+      renderPendingUserBox();
+      renderAdminPanel();
+      updateGlobalCounters();
+      showToast('تم رفض السنة.');
+    };
+
+    window.deleteSubmission = function (id) {
+      state.pendingSunan = (state.pendingSunan || []).filter((s) => s.id !== id);
+      state.approvedSunan = (state.approvedSunan || []).filter((s) => s.id !== id);
+      delete state.chains[id];
+      saveState();
+      populateTreeSelector();
+      renderSunan();
+      renderChainTree();
+      renderPendingUserBox();
+      renderAdminPanel();
+      updateGlobalCounters();
+      showToast('تم الحذف.');
+    };
+
+    function renderPendingUserBox() {
+      const box = document.getElementById('userPendingBox');
+      const items = state.pendingSunan || [];
+      if (!items.length) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="rounded-2xl bg-ivory border border-sand p-4 space-y-2">
+          <div class="text-xs font-bold text-stone-700">السنن المرسلة للمراجعة:</div>
+          ${items.map((s) => {
+            const label = s.status === 'approved' ? 'معتمدة' : s.status === 'rejected' ? 'مرفوضة' : 'قيد المراجعة';
+            return `<div class="flex items-center justify-between text-xs bg-white rounded-xl px-3.5 py-2 border border-sand"><span class="font-semibold text-charcoal">${s.title}</span><span class="font-bold text-emeraldDeep">${label}</span></div>`;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderSunan() {
+      const q = (document.getElementById('searchSunnah').value || '').trim().toLowerCase();
+      const grid = document.getElementById('sunnahGrid');
+      const occ = (document.getElementById('occasionFilter')?.value) || 'all';
+      const list = getAllSunan().filter((s) => {
+        const matchOcc = occ === 'all' || (s.occasion || 'daily') === occ;
+        const matchQ = !q || s.title.toLowerCase().includes(q) || s.hadith.toLowerCase().includes(q);
+        return matchOcc && matchQ;
+      });
+
+      grid.innerHTML = list
+        .map((s) => {
+          const nodes = state.chains[s.id] || [];
+          return `
+            <article class="glass-card rounded-3xl p-6 flex flex-col justify-between gap-4 hover:shadow-lg transition">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-3 py-1 rounded-full bg-emerald-50 text-emeraldDeep text-xs font-semibold">${s.grade}</span>
+                  <span class="text-xs text-stone-500">${s.source}</span>
+                </div>
+                <h3 class="font-kufi text-lg font-bold text-charcoal leading-snug">${s.title}</h3>
+                <p class="font-amiri text-base text-stone-700 bg-ivory rounded-2xl p-3 border border-sand">${s.hadith}</p>
+                <p class="text-xs text-stone-600 leading-relaxed">${s.howTo}</p>
+              </div>
+              <div class="pt-3 border-t border-sand flex items-center justify-between gap-2">
+                <span class="privacy-metric text-xs font-semibold text-coralGlow">${nodes.length} حلقة</span>
+                <div class="flex items-center gap-2">
+                  <button onclick="openLearnerModal('${s.id}', null)" class="px-3.5 py-2 rounded-xl bg-emeraldDeep text-white text-xs font-semibold hover:bg-emeraldBright cursor-pointer">
+                    ${nodes.length === 0 ? 'عملت بها' : 'أضف من عمل بها'}
+                  </button>
+                  <button onclick="selectSunnahTree('${s.id}')" class="px-3 py-2 rounded-xl bg-ivory border border-sand text-xs font-semibold text-stone-700 hover:bg-stone-100 cursor-pointer">
+                    السلسلة
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    window.selectSunnahTree = function (id) {
+      state.selectedSunnahId = id;
+      saveState();
+      closePanelModal('libraryModal');
+      openPanelModal('chainModal');
+    };
+
+    function populateTreeSelector() {
+      const sel = document.getElementById('treeSunnahSelect');
+      const all = getAllSunan();
+      sel.innerHTML = all.map((s) => `<option value="${s.id}">${s.title}</option>`).join('');
+      if (!all.some((s) => s.id === state.selectedSunnahId)) {
+        state.selectedSunnahId = all[0].id;
+      }
+      sel.value = state.selectedSunnahId;
+    }
+
+    function renderChainTree() {
+      const sunnah = getAllSunan().find((s) => s.id === state.selectedSunnahId) || DEFAULT_SUNAN[0];
+      const nodes = state.chains[sunnah.id] || [];
+      const countries = [...new Set(nodes.map((n) => n.country).filter(Boolean))];
+
+      document.getElementById('treeTitle').textContent = sunnah.title;
+      document.getElementById('treeSubtitle').textContent = nodes.length ? `سلسلة متصلة من ${nodes.length} حلقة` : 'لا توجد حلقات مسجّلة لهذه السنة بعد.';
+      const nodeMap = new Map(nodes.map((n) => [n.id, n]));
+      let maxDepth = 0;
+      nodes.forEach((n) => {
+        let depth = 1;
+        let cur = n;
+        const seen = new Set([n.id]);
+        while (cur.parentId && nodeMap.has(cur.parentId) && !seen.has(cur.parentId)) {
+          seen.add(cur.parentId);
+          depth += 1;
+          cur = nodeMap.get(cur.parentId);
+        }
+        if (depth > maxDepth) maxDepth = depth;
+      });
+      document.getElementById('treeCount').textContent = nodes.length;
+      document.getElementById('treeCountriesCount').textContent = countries.length;
+      const depthEl = document.getElementById('treeDepthCount');
+      if (depthEl) depthEl.textContent = maxDepth;
+      document.getElementById('treeStartOrAddBtn').textContent = nodes.length === 0 ? 'انضم إلى سلسلة إحياء سنة' : 'أضف من عمل بها بعدك';
+
+      const container = document.getElementById('treeContainer');
+      if (!nodes.length) {
+        container.innerHTML = `<div class="rounded-3xl bg-white border border-dashed border-sand p-10 text-center space-y-2"><div class="font-kufi text-lg font-bold text-charcoal">السلسلة بانتظار من يحييها</div><p class="text-xs text-stone-500">سجّل دخولك في «حساب أحيها» ثم اضغط «انضم إلى سلسلة إحياء سنة» لبدء السلسلة.</p></div>`;
+      } else {
+        container.innerHTML = nodes
+          .map((n, i) => {
+            const nameLabel = state.sincerityMode || n.hideName ? 'محيٍ (مخفي للإخلاص)' : (n.name || 'محيٍ');
+            return `
+              <div class="relative pr-10">
+                <span class="absolute right-3.5 top-5 w-3.5 h-3.5 rounded-full ${n.isRoot ? 'bg-coralGlow' : 'bg-emeraldBright'} ring-4 ring-white"></span>
+                <div class="rounded-2xl bg-white border border-sand p-4 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div class="text-xs font-bold text-emeraldDeep">${n.isRoot ? 'مبتدأ السلسلة' : `الحلقة ${i + 1}`}</div>
+                    <div class="privacy-metric font-semibold text-sm text-charcoal mt-0.5">${nameLabel}</div>
+                    <div class="text-xs text-stone-500">${n.country}</div>
+                  </div>
+                  <button onclick="openLearnerModal('${sunnah.id}', '${n.id}')" class="px-3.5 py-2 rounded-xl bg-ivory border border-sand text-xs font-semibold text-emeraldDeep hover:bg-emerald-50 cursor-pointer">
+                    أضف من علّمه
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      const pinsLayer = document.getElementById('mapPinsLayer');
+      const emptyLabel = document.getElementById('mapEmptyLabel');
+      const chips = document.getElementById('countriesChips');
+      if (!countries.length) {
+        pinsLayer.innerHTML = '';
+        emptyLabel.classList.remove('hidden');
+        chips.innerHTML = '';
+      } else {
+        emptyLabel.classList.add('hidden');
+        const fallbackCoords = [
+          { top: '38%', left: '22%' },
+          { top: '46%', left: '56%' },
+          { top: '33%', left: '48%' },
+          { top: '55%', left: '72%' },
+          { top: '62%', left: '34%' }
+        ];
+        pinsLayer.innerHTML = countries
+          .map((c, idx) => {
+            const clean = c.trim();
+            const matchedKey = Object.keys(COUNTRY_COORDS).find((k) => clean.includes(k));
+            const p = matchedKey ? COUNTRY_COORDS[matchedKey] : fallbackCoords[idx % fallbackCoords.length];
+            return `<span title="${clean}" style="top:${p.top};left:${p.left}" class="absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"><span class="map-dot absolute w-5 h-5 rounded-full bg-amber-400/50"></span><span class="relative w-2.5 h-2.5 rounded-full bg-amber-300"></span></span>`;
+          })
+          .join('');
+        chips.innerHTML = countries.map((c) => `<span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emeraldDeep font-semibold">${c}</span>`).join('');
+      }
+    }
+
+    function openLearnerModal(sunnahId, parentId) {
+      requireUserAccount(() => {
+        activeModalSunnahId = sunnahId;
+        activeModalParentId = parentId;
+        const nodes = state.chains[sunnahId] || [];
+        if (!activeModalParentId && nodes.length > 0) {
+          activeModalParentId = nodes[nodes.length - 1].id;
+        }
+        document.getElementById('learnerModalTitle').textContent = nodes.length === 0 ? 'انضم إلى سلسلة إحياء سنة — مبتدأ السلسلة' : 'أضف من عمل بها بعدك';
+        const modal = document.getElementById('learnerModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+    }
+
+    function closeLearnerModal() {
+      const modal = document.getElementById('learnerModal');
+      modal.classList.remove('is-open');
+      syncBodyScrollLock();
+    }
+
+    function renderLegacy() {
+      const grid = document.getElementById('legacyGrid');
+      const items = state.legacyChains || [];
+      if (!items.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-stone-500 bg-ivory rounded-2xl border border-sand">لم تُنشأ سلاسل صدقة جارية بعد.</div>`;
+        return;
+      }
+      grid.innerHTML = items
+        .map((l) => `
+          <div class="rounded-2xl bg-ivory border border-sand p-5 space-y-2">
+            <div class="font-kufi text-base font-bold text-charcoal">إهداء إلى: ${l.lovedOne}</div>
+            <div class="text-xs text-emeraldDeep font-semibold">${l.sunnah}</div>
+            <div class="privacy-metric text-xs text-stone-500">الحلقات المتصلة: ${l.count}</div>
+          </div>
+        `)
+        .join('');
+    }
+
+    function updateGlobalCounters() {
+      const allNodes = Object.values(state.chains || {}).flat();
+      const countries = new Set(allNodes.map((n) => n.country).filter(Boolean));
+      const pending = (state.pendingSunan || []).filter((s) => s.status === 'pending').length;
+
+      document.getElementById('statActiveUsers').textContent = allNodes.length;
+      document.getElementById('statTotalChains').textContent = allNodes.length;
+      document.getElementById('statCountries').textContent = countries.size;
+      document.getElementById('statPending').textContent = pending;
+    }
+
+    function applySincerityMode() {
+      document.body.classList.toggle('sincerity-active', Boolean(state.sincerityMode));
+      const dot = document.getElementById('sincerityDot');
+      dot.className = state.sincerityMode ? 'w-2.5 h-2.5 rounded-full bg-emeraldBright' : 'w-2.5 h-2.5 rounded-full bg-goldLight';
+    }
+
+    function applyNightMode() {
+      document.documentElement.classList.toggle('night-mode', Boolean(state.nightMode));
+      const btn = document.getElementById('nightModeToggleBtn');
+      if (btn) {
+        btn.className = state.nightMode
+          ? 'w-10 h-10 rounded-full flex items-center justify-center border transition cursor-pointer bg-amber-400 border-amber-300 text-slate-950 hover:bg-amber-300'
+          : 'w-10 h-10 rounded-full flex items-center justify-center border transition cursor-pointer bg-slate-900 border-slate-700 text-amber-300 hover:bg-slate-800';
+      }
+    }
+
+    document.getElementById('nightModeToggleBtn').addEventListener('click', () => {
+      state.nightMode = !state.nightMode;
+      saveState();
+      applyNightMode();
+      showToast(state.nightMode ? 'تم تفعيل النسخة الليلية.' : 'تمت العودة للوضع النهاري.');
+    });
+
+    document.getElementById('sincerityToggleBtn').addEventListener('click', () => {
+      state.sincerityMode = !state.sincerityMode;
+      saveState();
+      applySincerityMode();
+      renderChainTree();
+      showToast(state.sincerityMode ? 'تم تفعيل وضع الإخلاص.' : 'تم إيقاف وضع الإخلاص.');
+    });
+
+    document.getElementById('searchSunnah').addEventListener('input', renderSunan);
+    document.getElementById('occasionFilter')?.addEventListener('change', renderSunan);
+    document.getElementById('treeSunnahSelect').addEventListener('change', (e) => {
+      state.selectedSunnahId = e.target.value;
+      saveState();
+      renderChainTree();
+    });
+
+    document.getElementById('treeStartOrAddBtn').addEventListener('click', () => openLearnerModal(state.selectedSunnahId, null));
+    document.getElementById('closeLearnerModal').addEventListener('click', closeLearnerModal);
+    document.getElementById('learnerModal').addEventListener('click', (e) => {
+      if (e.target.id === 'learnerModal') closeLearnerModal();
+    });
+
+    document.getElementById('learnerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('lnName').value.trim();
+      const hideName = document.getElementById('lnHideName').checked || Boolean(state.currentUser && state.currentUser.hidePublic);
+      const country = document.getElementById('lnCountry').value.trim();
+      if (!country) return;
+
+      if (!state.chains[activeModalSunnahId]) state.chains[activeModalSunnahId] = [];
+      const nodes = state.chains[activeModalSunnahId];
+      const isRoot = nodes.length === 0;
+
+      nodes.push({
+        id: 'n_' + Date.now(),
+        parentId: isRoot
+          ? null
+          : activeModalParentId ||
+            (state.invitedByRef
+              ? (nodes.find((n) => n.ownerId === state.invitedByRef)?.id || nodes[nodes.length - 1].id)
+              : nodes[nodes.length - 1].id),
+        ownerId: state.currentUser ? state.currentUser.id : null,
+        name: hideName ? '' : name || (state.currentUser ? state.currentUser.name : isRoot ? 'مبتدأ السلسلة' : 'عامل بالسنّة'),
+        hideName,
+        country,
+        isRoot
+      });
+
+      state.selectedSunnahId = activeModalSunnahId;
+      saveState();
+      closeLearnerModal();
+      populateTreeSelector();
+      renderSunan();
+      renderChainTree();
+      renderUserAuthModal();
+      updateGlobalCounters();
+      showToast('تم انضمام الحلقة وربطها بحسابك.');
+    });
+
+    document.getElementById('customSunnahForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('csTitle').value.trim();
+      const source = document.getElementById('csSource').value.trim();
+      const hadith = document.getElementById('csHadith').value.trim();
+      const howTo = document.getElementById('csHowTo').value.trim();
+      const creator = document.getElementById('csCreator').value.trim();
+      const country = document.getElementById('csCountry').value.trim();
+      const hideName = document.getElementById('csHideName').checked;
+      const condition = document.getElementById('csCondition')?.value.trim() || '';
+
+      state.pendingSunan.unshift({
+        id: 'custom_' + Date.now(),
+        ownerId: state.currentUser ? state.currentUser.id : null,
+        title,
+        source,
+        hadith,
+        howTo,
+        creator,
+        country,
+        hideName,
+        condition,
+        status: 'pending'
+      });
+
+      saveState();
+      e.target.reset();
+      renderPendingUserBox();
+      renderAdminPanel();
+      updateGlobalCounters();
+      showToast('تم إرسال السنة إلى الإدارة للمراجعة قبل النشر.');
+    });
+
+    document.getElementById('legacyForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      requireUserAccount(() => {
+        const lovedOne = document.getElementById('legacyLovedOne').value.trim();
+        const sunnah = document.getElementById('legacySunnah').value.trim();
+        state.legacyChains.unshift({
+          id: 'leg_' + Date.now(),
+          ownerId: state.currentUser ? state.currentUser.id : null,
+          lovedOne,
+          sunnah,
+          count: 1
+        });
+        saveState();
+        e.target.reset();
+        renderLegacy();
+        showToast('تم إنشاء سلسلة الصدقة الجارية.');
+      });
+    });
+
+    function copyInviteLink() {
+      const sunnah = getAllSunan().find((s) => s.id === state.selectedSunnahId) || DEFAULT_SUNAN[0];
+      const url = `${location.origin}${location.pathname}?sunnah=${encodeURIComponent(state.selectedSunnahId)}&ref=${encodeURIComponent(state.currentUser ? state.currentUser.id : 'chain')}`;
+      const shareText = `سلسلة إحياء سنّة: ${sunnah.title}\n${sunnah.howTo}\nانضم إلى السلسلة: ${url}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareText).catch(() => {});
+      }
+      showToast('تم نسخ بطاقة الدعوة ورابط السلسلة.');
+    }
+
+    document.getElementById('copyInviteBtn').addEventListener('click', copyInviteLink);
+    document.getElementById('appShareBtn').addEventListener('click', copyInviteLink);
+
+    document.getElementById('userAuthBtn').addEventListener('click', openUserAuthModal);
+    document.getElementById('closeUserAuthModal').addEventListener('click', closeUserAuthModal);
+    document.getElementById('userAuthModal').addEventListener('click', (e) => {
+      if (e.target.id === 'userAuthModal') closeUserAuthModal();
+    });
+
+    document.getElementById('userAuthForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('uaName').value.trim();
+      const email = document.getElementById('uaEmail').value.trim().toLowerCase();
+      const hidePublic = document.getElementById('uaHidePublic').checked;
+      state.currentUser = {
+        id: 'u_' + btoa(unescape(encodeURIComponent(email))).replace(/=/g, ''),
+        name,
+        email,
+        hidePublic
+      };
+      saveState();
+      renderUserAuthModal();
+      const fn = pendingAuthAction;
+      closeUserAuthModal();
+      showToast(`مرحبًا ${name}.`);
+      if (typeof fn === 'function') fn();
+    });
+
+    document.getElementById('userLogoutBtn').addEventListener('click', () => {
+      state.currentUser = null;
+      saveState();
+      renderUserAuthModal();
+      showToast('تم تسجيل الخروج.');
+    });
+
+    document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('adminEmail').value.trim().toLowerCase();
+      const code = document.getElementById('adminCode').value.trim();
+      if (email === ADMIN_EMAIL && code === ADMIN_CODE) {
+        state.adminAuthenticated = true;
+        saveState();
+        renderAdminPanel();
+        showToast('تم فتح لوحة الإدارة.');
+      } else {
+        showToast('بيانات الدخول الإدارية غير صحيحة.');
+      }
+    });
+
+    document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+      state.adminAuthenticated = false;
+      saveState();
+      renderAdminPanel();
+    });
+
+    function resetAllData() {
+      const keepAuth = state.adminAuthenticated;
+      const keepUser = state.currentUser;
+      state = initialState();
+      state.adminAuthenticated = keepAuth;
+      state.currentUser = keepUser;
+      saveState();
+      populateTreeSelector();
+      renderSunan();
+      renderChainTree();
+      renderLegacy();
+      renderPendingUserBox();
+      renderUserAuthModal();
+      renderAdminPanel();
+      updateGlobalCounters();
+      showToast('تمت إعادة تصفير البيانات المحلية إلى 0.');
+    }
+
+    document.getElementById('resetAllBtn').addEventListener('click', resetAllData);
+    document.getElementById('adminResetLocalBtn').addEventListener('click', resetAllData);
+
+    document.getElementById('closeAdminGateModal').addEventListener('click', closeAdminGateModal);
+    document.getElementById('adminGateModal').addEventListener('click', (e) => {
+      if (e.target.id === 'adminGateModal') closeAdminGateModal();
+    });
+
+    document.getElementById('footerBrandTrigger').addEventListener('click', () => {
+      footerClickCount += 1;
+      clearTimeout(footerClickTimer);
+      footerClickTimer = setTimeout(() => { footerClickCount = 0; }, 900);
+      if (footerClickCount >= 3) {
+        footerClickCount = 0;
+        openAdminGateModal();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        openAdminGateModal();
+      }
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const invitedByRef = params.get('ref') || null;
+    if (params.get('admin') === '1') openAdminGateModal();
+    if (params.get('sunnah') && getAllSunan().some((s) => s.id === params.get('sunnah'))) {
+      state.selectedSunnahId = params.get('sunnah');
+    }
+    if (invitedByRef) {
+      state.invitedByRef = invitedByRef;
+      saveState();
+    }
+
+    applyNightMode();
+    applySincerityMode();
+    populateTreeSelector();
+    renderSunan();
+    renderChainTree();
+    renderLegacy();
+    renderPendingUserBox();
+    renderUserAuthModal();
+    renderAdminPanel();
+    updateGlobalCounters();
+  </script>
+</body>
+</html>
