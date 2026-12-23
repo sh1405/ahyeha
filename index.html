@@ -49,6 +49,12 @@
     };
 
   </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = 'https://dmatttzsunzdvlzhncic.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_rotyYIIWcZUqkhyk6YcHoA_5kdBuE3w';
+  window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+</script>
 
   <!-- Google Fonts: Reem Kufi, Amiri, Aref Ruqaa, IBM Plex Sans Arabic -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
