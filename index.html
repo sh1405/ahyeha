@@ -1898,7 +1898,7 @@ if (typeof renderAdminPanel === 'function') renderAdminPanenull
     });
 
     document.getElementById('adminLogoutBtn').addEventListener('click', () => {
-      state.adminAuthenticated = false;
+      state.adminAuthenticated = false;if (state.currentUser && state.currentUser.id === 'admin_root') state.currentUser = null;
       saveState();
       renderAdminPanel();
     });
