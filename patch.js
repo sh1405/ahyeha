@@ -768,3 +768,82 @@
   });
   obs.observe(document.documentElement, { childList: true, subtree: true });
 })();
+
+(() => {
+  const ADMIN_EMAIL = "foooz1448@gmail.com";
+
+  const purgeAdminUi = () => {
+    document
+      .querySelectorAll(
+        "#ah-single-admin-panel, #ah-member-inbox-patch, [data-ah-admin-panel='1']"
+      )
+      .forEach((el) => el.remove());
+
+    document.querySelectorAll("div, section, dialog").forEach((el) => {
+      const txt = el.textContent || "";
+      const hasAdminControls =
+        txt.includes("طلبات إحياء سنة") &&
+        txt.includes("استعادة المحذوفات") &&
+        txt.includes("مراسلة الأعضاء");
+      const hasLoginForm =
+        !!el.querySelector("input[type='password']") || txt.includes("كلمة المرور");
+      if (hasAdminControls && hasLoginForm) {
+        el.querySelectorAll("[id*='admin'], [class*='admin-panel']").forEach((node) => {
+          if (!node.querySelector("input[type='password']")) node.remove();
+        });
+      }
+    });
+  };
+
+  const getSb = () =>
+    window.supabaseClient ||
+    window.sb ||
+    Object.values(window).find(
+      (v) => v && typeof v === "object" && typeof v.from === "function" && v.auth
+    );
+
+  const syncAuthGuard = async () => {
+    const sb = getSb();
+    if (!sb?.auth) return;
+
+    try {
+      const { data } = await sb.auth.getUser();
+      const email = (data?.user?.email || "").trim().toLowerCase();
+      if (!email || email !== ADMIN_EMAIL.toLowerCase()) {
+        purgeAdminUi();
+      }
+    } catch (_) {
+      purgeAdminUi();
+    }
+
+    if (!window.__ahAuthListenerBound && typeof sb.auth.onAuthStateChange === "function") {
+      window.__ahAuthListenerBound = true;
+      sb.auth.onAuthStateChange((event, session) => {
+        const email = (session?.user?.email || "").trim().toLowerCase();
+        if (event === "SIGNED_OUT" || !email || email !== ADMIN_EMAIL.toLowerCase()) {
+          purgeAdminUi();
+        }
+      });
+    }
+  };
+
+  document.addEventListener(
+    "click",
+    (e) => {
+      const btn = e.target?.closest?.("button, a, [role='button']");
+      const label = (btn?.textContent || "").trim();
+      if (/خروج|تسجيل الخروج|logout|sign out/i.test(label)) {
+        setTimeout(purgeAdminUi, 50);
+        setTimeout(purgeAdminUi, 400);
+      }
+    },
+    true
+  );
+
+  const obs = new MutationObserver(() => {
+    syncAuthGuard();
+  });
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+
+  syncAuthGuard();
+})();
