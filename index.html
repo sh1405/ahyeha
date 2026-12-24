@@ -2014,5 +2014,178 @@
   }
 })();
 </script>
+<script>
+(function () {
+  const sb = window.supabaseClient;
+  if (!sb) return;
+
+  const TRASH_KEY = 'ahyeha_deleted_sunan_v1';
+
+  function loadTrash() {
+    try { return JSON.parse(localStorage.getItem(TRASH_KEY) || '[]'); }
+    catch (_) { return []; }
+  }
+
+  function saveTrash(list) {
+    try { localStorage.setItem(TRASH_KEY, JSON.stringify(list.slice(0, 50))); }
+    catch (_) {}
+  }
+
+  // تسجيل أي عنصر يُحذف من الواجهة أو الإدارة ليظهر زر استرداده
+  window.AhyehaRecordDeleted = function (item, sourceTable = 'sunan') {
+    if (!item) return;
+    const trash = loadTrash();
+    trash.unshift({
+      trash_id: 'del_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      source_table: sourceTable,
+      deleted_at: new Date().toISOString(),
+      payload: item
+    });
+    saveTrash(trash);
+    renderAdminTrashUI();
+  };
+
+  // استرداد عنصر محذوف إلى sunan أو pending_sunan
+  window.AhyehaRestoreDeleted = async function (trashId) {
+    const trash = loadTrash();
+    const idx = trash.findIndex(t => t.trash_id === trashId);
+    if (idx === -1) return;
+    const entry = trash[idx];
+    const targetTable = entry.source_table === 'pending_sunan' ? 'pending_sunan' : 'sunan';
+    const row = Object.assign({}, entry.payload, { deleted_at: null });
+
+    const { error } = await sb.from(targetTable).upsert(row);
+    if (error) {
+      alert('تعذر الاسترداد من قاعدة البيانات: ' + error.message);
+      return;
+    }
+    trash.splice(idx, 1);
+    saveTrash(trash);
+    renderAdminTrashUI();
+    await refreshAdminAndDevices();
+  };
+
+  // تحديث عداد الإشعارات والسنن المعتمدة في كل الأجهزة
+  async function refreshAdminAndDevices() {
+    try {
+      const [sunanRes, pendingRes, chainsRes] = await Promise.all([
+        sb.from('sunan').select('*'),
+        sb.from('pending_sunan').select('*'),
+        sb.from('chains').select('*')
+      ]);
+
+      window.state = window.state || {};
+      if (!sunanRes.error && Array.isArray(sunanRes.data)) {
+        window.state.approvedSunan = sunanRes.data;
+      }
+      if (!pendingRes.error && Array.isArray(pendingRes.data)) {
+        window.state.pendingSunan = pendingRes.data;
+        const pendingCount = pendingRes.data.length;
+        const statPending = document.getElementById('statPending');
+        if (statPending) statPending.textContent = String(pendingCount);
+
+        const badge = document.getElementById('userInboxBadge');
+        if (badge) {
+          badge.textContent = String(pendingCount);
+          badge.classList.toggle('hidden', pendingCount === 0);
+        }
+      }
+      if (!chainsRes.error && Array.isArray(chainsRes.data)) {
+        window.state.chains = chainsRes.data;
+      }
+
+      if (typeof window.renderAll === 'function') window.renderAll();
+      if (typeof window.updateStats === 'function') window.updateStats();
+    } catch (_) {}
+  }
+
+  // بناء قسم "المحذوفات وأزرار الاسترداد" داخل بوابة/لوحة الإدارة تلقائيًا
+  function renderAdminTrashUI() {
+    const gate = document.getElementById('adminGateModal');
+    if (!gate) return;
+
+    let box = document.getElementById('ahyehaTrashBox');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'ahyehaTrashBox';
+      box.className = 'mt-6 rounded-3xl border border-amber-200 bg-amber-50/70 p-4 space-y-3';
+      const card = gate.querySelector('div.bg-white') || gate;
+      card.appendChild(box);
+    }
+
+    const trash = loadTrash();
+    if (!trash.length) {
+      box.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="font-kufi text-sm font-bold text-charcoal">سلة استرداد المحذوفات</h4>
+          <span class="text-xs text-stone-500">لا توجد عناصر محذوفة مسجلة</span>
+        </div>`;
+      return;
+    }
+
+    box.innerHTML = `
+      <div class="flex items-center justify-between gap-2">
+        <h4 class="font-kufi text-sm font-bold text-charcoal">سلة استرداد المحذوفات (${trash.length})</h4>
+        <button type="button" id="ahyehaRestoreAllBtn" class="px-3 py-1.5 rounded-xl bg-emeraldDeep text-white text-xs font-semibold cursor-pointer">
+          استرداد الكل
+        </button>
+      </div>
+      <div class="space-y-2">
+        ${trash.map(t => `
+          <div class="flex items-center justify-between gap-3 rounded-2xl bg-white border border-sand px-3 py-2 text-xs">
+            <div class="truncate">
+              <span class="font-bold text-charcoal">${(t.payload && t.payload.title) || 'سنة محذوفة'}</span>
+              <span class="text-stone-400 mr-2">(${t.source_table})</span>
+            </div>
+            <button type="button" data-restore-id="${t.trash_id}" class="px-3 py-1 rounded-xl bg-amber-600 text-white font-semibold shrink-0 cursor-pointer">
+              استرداد
+            </button>
+          </div>
+        `).join('')}
+      </div>`;
+
+    box.querySelectorAll('[data-restore-id]').forEach(btn => {
+      btn.addEventListener('click', () => window.AhyehaRestoreDeleted(btn.getAttribute('data-restore-id')));
+    });
+
+    const restoreAllBtn = document.getElementById('ahyehaRestoreAllBtn');
+    if (restoreAllBtn) {
+      restoreAllBtn.addEventListener('click', async () => {
+        for (const t of loadTrash()) {
+          await window.AhyehaRestoreDeleted(t.trash_id);
+        }
+      });
+    }
+  }
+
+  // اشتراك فوري على الجداول الثلاثة لتحديث الإشعارات والسنن في كل الأجهزة
+  try {
+    sb.channel('ahyeha-admin-device-sync')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'pending_sunan' }, (payload) => {
+        if (payload.eventType === 'INSERT') {
+          const toast = document.getElementById('toast');
+          if (toast) {
+            toast.textContent = 'وصلت سنة جديدة بانتظار الاعتماد في لوحة الإدارة.';
+            toast.classList.remove('hidden');
+          }
+        }
+        refreshAdminAndDevices();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'sunan' }, refreshAdminAndDevices)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'chains' }, refreshAdminAndDevices)
+      .subscribe();
+  } catch (_) {}
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      renderAdminTrashUI();
+      refreshAdminAndDevices();
+    });
+  } else {
+    renderAdminTrashUI();
+    refreshAdminAndDevices();
+  }
+})();
+</script>
 </body>
 </html>
