@@ -391,11 +391,94 @@
   obs.observe(document.documentElement, { childList: true, subtree: true });
 })();
 
-const previewRow = rows.length ? rows : [{
-  id: "preview-1",
-  title: "طلب إحياء سنة (معاينة)",
-  country: "السعودية",
-  user_email: "member@example.com",
-  admin_note: "",
-  __preview: true
-}];
+    if (tab === "requests") {
+      const rows = (await safeSelect(sb, "pending_sunan")).filter((r) => !r.deleted_at);
+      const list = rows.length
+        ? rows
+        : [
+            {
+              id: "preview-1",
+              title: "طلب إحياء سنة (معاينة)",
+              country: "السعودية",
+              user_email: "member@example.com",
+              admin_note: "",
+              __preview: true
+            }
+          ];
+
+      body.innerHTML = list
+        .map(
+          (r) => `
+          <div class="ah-card" data-id="${esc(r.id)}">
+            <div><strong>${esc(r.title || r.name || "طلب إحياء سنة")}</strong>${r.country ? ` — ${esc(r.country)}` : ""}</div>
+            <div>المرسل: ${esc(r.user_email || r.author_email || "عضو")}</div>
+            <textarea class="ah-ta ah-note" rows="2" placeholder="اكتبي طلب التعديل أو سبب الرفض للعضو...">${esc(r.admin_note || "")}</textarea>
+            <div class="ah-row">
+              <button type="button" class="ah-btn ah-ok" data-act="approve">اعتماد</button>
+              <button type="button" class="ah-btn ah-no" data-act="reject">رفض</button>
+              <button type="button" class="ah-btn ah-ed" data-act="edit">طلب تعديل</button>
+            </div>
+            <div class="ah-delbox">
+              <div>للحذف اكتبِ <strong>احذف</strong>:</div>
+              <input class="ah-in ah-del-word" type="text" placeholder="احذف" />
+              <button type="button" class="ah-btn ah-no" data-act="del" style="margin-top:6px">حذف</button>
+            </div>
+            <div class="ah-st" style="margin-top:6px;color:#0f766e">${r.__preview ? "بطاقة معاينة (لا توجد طلبات معلقة في pending_sunan)." : ""}</div>
+          </div>
+        `
+        )
+        .join("");
+
+      body.querySelectorAll(".ah-card").forEach((card) => {
+        const id = card.getAttribute("data-id");
+        const row = list.find((x) => String(x.id) === String(id));
+        const email = row?.user_email || row?.author_email || "";
+        const title = row?.title || row?.name || "طلب إحياء سنة";
+        const noteEl = card.querySelector(".ah-note");
+        const stEl = card.querySelector(".ah-st");
+
+        const guardPreview = () => {
+          if (!row?.__preview) return false;
+          stEl.textContent = "هذا طلب معاينة فقط ولن يغيّر قاعدة البيانات.";
+          return true;
+        };
+
+        card.querySelector('[data-act="approve"]').onclick = async () => {
+          if (guardPreview()) return;
+          const note = noteEl.value.trim() || "تم اعتماد إحياء السنة ونشرها.";
+          const res = await publishApproved(sb, row, note);
+          stEl.textContent = res.msg;
+          if (res.ok) renderPanelContent(panel, sb, tab);
+        };
+        card.querySelector('[data-act="reject"]').onclick = async () => {
+          if (guardPreview()) return;
+          const note = noteEl.value.trim() || "مرفوض من الإدارة.";
+          await sb.from("pending_sunan").update({ status: "rejected", admin_note: note }).eq("id", id);
+          await notifyMember(sb, email, `رفض: ${title}`, note, "rejected");
+          stEl.textContent = "تم الرفض وإبلاغ العضو.";
+          renderPanelContent(panel, sb, tab);
+        };
+        card.querySelector('[data-act="edit"]').onclick = async () => {
+          if (guardPreview()) return;
+          const note = noteEl.value.trim();
+          if (!note) {
+            stEl.textContent = "اكتبي طلب التعديل أولاً.";
+            return;
+          }
+          await sb.from("pending_sunan").update({ status: "needs_edit", admin_note: note }).eq("id", id);
+          await notifyMember(sb, email, `طلب تعديل: ${title}`, note, "needs_edit");
+          stEl.textContent = "تم إرسال طلب التعديل للعضو.";
+        };
+        card.querySelector('[data-act="del"]').onclick = async () => {
+          if (guardPreview()) return;
+          if ((card.querySelector(".ah-del-word").value || "").trim() !== "احذف") {
+            stEl.textContent = "يجب كتابة (احذف) للتأكيد.";
+            return;
+          }
+          await sb.from("pending_sunan").update({ deleted_at: new Date().toISOString(), status: "deleted" }).eq("id", id);
+          renderPanelContent(panel, sb, tab);
+        };
+      });
+      return;
+    }
+
