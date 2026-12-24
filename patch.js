@@ -390,3 +390,12 @@
   });
   obs.observe(document.documentElement, { childList: true, subtree: true });
 })();
+
+const previewRow = rows.length ? rows : [{
+  id: "preview-1",
+  title: "طلب إحياء سنة (معاينة)",
+  country: "السعودية",
+  user_email: "member@example.com",
+  admin_note: "",
+  __preview: true
+}];
