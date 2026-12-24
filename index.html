@@ -2231,5 +2231,55 @@
   } catch (_) {}
 })();
 </script>
+<script>
+(function () {
+  const ADMIN_EMAIL = 'YOUR_ADMIN_EMAIL_HERE'; // ضعي إيميلك هنا بحروف صغيرة
+  const sb = window.supabaseClient;
+  const norm = (v) => String(v || '').trim().toLowerCase();
+
+  function purgeAdminUI() {
+    document.getElementById('ahyehaTrashBox')?.remove();
+  }
+
+  async function isVerifiedAdmin() {
+    if (!sb || !sb.auth) return false;
+    try {
+      const { data } = await sb.auth.getSession();
+      const email = data?.session?.user?.email;
+      return Boolean(email && ADMIN_EMAIL && norm(email) === norm(ADMIN_EMAIL));
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function renderOnlyForAdmin() {
+    const gate = document.getElementById('adminGateModal');
+    const isOpen = gate && !gate.classList.contains('hidden') && getComputedStyle(gate).display !== 'none';
+    if (!isOpen) { purgeAdminUI(); return; }
+
+    isVerifiedAdmin().then((ok) => {
+      if (!ok) { purgeAdminUI(); return; }
+      const card = gate.querySelector('div.bg-white') || gate;
+      if (document.getElementById('ahyehaTrashBox')) return;
+      const box = document.createElement('div');
+      box.id = 'ahyehaTrashBox';
+      box.className = 'mt-4 rounded-2xl border border-amber-200 bg-amber-50/70 p-3 text-xs text-charcoal';
+      box.textContent = 'سلة استرداد المحذوفات (مفعّلة لحساب الإدارة فقط)';
+      card.appendChild(box);
+    });
+  }
+
+  purgeAdminUI();
+  new MutationObserver(() => {
+    purgeAdminUI();
+    renderOnlyForAdmin();
+  }).observe(document.documentElement, { childList: true, subtree: true, attributes: true });
+
+  sb?.auth?.onAuthStateChange(() => {
+    purgeAdminUI();
+    renderOnlyForAdmin();
+  });
+})();
+</script>
 </body>
 </html>
