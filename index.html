@@ -1977,5 +1977,42 @@
     renderAdminPanel();
     updateGlobalCounters();
   </script>
+<script>
+(function () {
+  const sb = window.supabaseClient;
+  if (!sb) return;
+
+  async function syncApprovedFromCloud() {
+    const [sunanRes, chainsRes] = await Promise.all([
+      sb.from('sunan').select('*'),
+      sb.from('chains').select('*')
+    ]);
+
+    window.state = window.state || {};
+    if (!sunanRes.error && Array.isArray(sunanRes.data)) {
+      window.state.approvedSunan = sunanRes.data;
+    }
+    if (!chainsRes.error && Array.isArray(chainsRes.data)) {
+      window.state.chains = chainsRes.data;
+    }
+
+    if (typeof window.renderAll === 'function') window.renderAll();
+    if (typeof window.updateStats === 'function') window.updateStats();
+  }
+
+  try {
+    sb.channel('ahyeha-approved-sync')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'sunan' }, syncApprovedFromCloud)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'chains' }, syncApprovedFromCloud)
+      .subscribe();
+  } catch (_) {}
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncApprovedFromCloud);
+  } else {
+    syncApprovedFromCloud();
+  }
+})();
+</script>
 </body>
 </html>
