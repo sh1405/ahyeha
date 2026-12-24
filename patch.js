@@ -79,11 +79,21 @@
     return null;
   };
 
+  const isUserTypingInAuth = () => {
+    const active = document.activeElement;
+    if (!active) return false;
+    const tag = (active.tagName || "").toLowerCase();
+    if (tag !== "input" && tag !== "textarea") return false;
+    const container = active.closest("div,section,dialog,form");
+    const txt = container?.textContent || "";
+    return txt.includes("البريد الإلكتروني") || txt.includes("كلمة المرور") || txt.includes("حساب أحيها");
+  };
+
   if (!document.getElementById(STYLE_ID)) {
     const st = document.createElement("style");
     st.id = STYLE_ID;
     st.textContent = `
-      #${SINGLE_PANEL_ID},#${MEMBER_BOX_ID}{margin-top:12px;padding:12px;border:1px solid #cbd5e1;border-radius:14px;background:#f8fafc;direction:rtl;text-align:right;font-size:12px}
+      #${SINGLE_PANEL_ID},#${MEMBER_BOX_ID}{margin-top:12px;padding:12px;border:1px solid #cbd5e1;border-radius:14px;background:#f8fafc;direction:rtl;text-align:right;font-size:12px;pointer-events:auto}
       .ah-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
       .ah-nav button{padding:6px 10px;border-radius:9px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font-size:12px}
       .ah-nav button.active{background:#0f766e;color:#fff;border-color:#0f766e}
@@ -97,34 +107,43 @@
       .ah-pub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin-top:8px}
       .ah-pub-badge{display:inline-block;padding:2px 7px;border-radius:999px;background:#ecfdf5;color:#0f766e;font-size:11px;margin-bottom:4px}
       .ah-highlight-sync{outline:2px solid #0f766e!important;outline-offset:3px;transition:outline-offset .25s ease}
+      [data-auth-modal],dialog[open],.modal.show,.auth-modal{pointer-events:auto!important}
+      [data-auth-modal] input,dialog[open] input,.modal.show input,.auth-modal input{pointer-events:auto!important;position:relative;z-index:2}
     `;
     document.head.appendChild(st);
   }
 
   const cleanupDuplicatesAndReset = () => {
     document.querySelectorAll("input").forEach((inp) => {
+      if (document.activeElement === inp) return;
       const v = (inp.value || "").trim();
-      if (v.includes(ADMIN_EMAIL) || v === "1405") {
+      if (v === "1405" && inp.defaultValue === "1405") {
         inp.value = "";
         inp.defaultValue = "";
         inp.removeAttribute("value");
       }
     });
+
     document.querySelectorAll("div,section,dialog").forEach((el) => {
+      if (el.contains(document.activeElement)) return;
       const t = el.textContent || "";
       if (t.includes("بوابة إدارية سرية") && t.includes("دخول الإدارة")) el.remove();
     });
+
     document
       .querySelectorAll(
         "#ahyeaha-admin-panel,#ah-sunan-workflow-panel,#ah-admin-reply-box,#ah-member-msg-box,#ah-member-sunan-status,#ah-full-admin-controls,#ah-reset-counters"
       )
       .forEach((el) => el.remove());
+
     document.querySelectorAll("div,section").forEach((el) => {
+      if (el.contains(document.activeElement)) return;
       const t = (el.textContent || "").trim();
       if ((t.startsWith("تصفير العدادات") || t.includes("تصفير العدادات: لن يتم")) && el.offsetHeight < 220) {
         el.remove();
       }
     });
+
     [...document.querySelectorAll(`#${SINGLE_PANEL_ID}`)].slice(1).forEach((p) => p.remove());
     [...document.querySelectorAll(`#${MEMBER_BOX_ID}`)].slice(1).forEach((b) => b.remove());
     [...document.querySelectorAll(`#${PUBLIC_FEED_ID}`)].slice(1).forEach((f) => f.remove());
@@ -143,9 +162,7 @@
       const em = r?.data?.user?.email || "";
       if (em) return em.trim().toLowerCase();
     } catch (_) {}
-    const txt = document.body?.innerText || "";
-    const m = txt.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
-    return m ? m[0].trim().toLowerCase() : "";
+    return "";
   };
 
   const notifyMember = async (sb, email, message, reply, status) => {
@@ -200,7 +217,6 @@
 
     window.__AHYEAHA_MAP_PINS__ = pins;
 
-    // تمرير النقاط لأي خريطة Leaflet / Mapbox / مخصصة إن وُجدت
     if (window.ahyeahaMap && typeof window.ahyeahaMap.setPins === "function") {
       try { window.ahyeahaMap.setPins(pins); } catch (_) {}
     }
@@ -211,7 +227,6 @@
       }
     }
 
-    // تمييز بصري خفيف للقسم المستهدف عند اعتماد سنة جديدة
     if (focusItem) {
       [libraryEl, chainsEl, mapEl].filter(Boolean).forEach((el) => {
         el.classList.add("ah-highlight-sync");
@@ -687,7 +702,7 @@
 
   let busy = false;
   const runOnce = async () => {
-    if (busy) return;
+    if (busy || isUserTypingInAuth()) return;
     busy = true;
     try {
       cleanupDuplicatesAndReset();
@@ -711,13 +726,15 @@
           panel.innerHTML = `
             <div class="ah-nav">
               <button type="button" class="active" data-t="created">سلاسلي المنشأة</button>
-              <button type="button" data-t="joined">سلاسلي المشارك بها</button>
+              <button type="button" class="ah-btn ah-nav-btn" data-t="joined">سلاسلي المشارك بها</button>
               <button type="button" data-t="requests">طلبات إحياء سنة</button>
               <button type="button" data-t="trash">استعادة المحذوفات</button>
               <button type="button" data-t="mail">مراسلة الأعضاء</button>
             </div>
             <div id="ah-panel-body">جاري التحميل...</div>
           `;
+          panel.querySelectorAll(".ah-nav button").forEach((b) => b.classList.remove("ah-btn", "ah-nav-btn"));
+          panel.querySelector('.ah-nav button[data-t="created"]').classList.add("active");
           modal.appendChild(panel);
 
           let currentTab = "created";
@@ -745,8 +762,9 @@
     runOnce();
   }
   const obs = new MutationObserver(() => {
+    if (isUserTypingInAuth()) return;
     clearTimeout(window.__ahPatchTimer);
-    window.__ahPatchTimer = setTimeout(runOnce, 120);
+    window.__ahPatchTimer = setTimeout(runOnce, 400);
   });
   obs.observe(document.documentElement, { childList: true, subtree: true });
 })();
