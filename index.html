@@ -1874,7 +1874,8 @@
     });
 
     document.getElementById('userLogoutBtn').addEventListener('click', () => {
-      state.currentUser = null;
+      state.currentUser = null;state.adminAuthenticated = false;
+if (typeof renderAdminPanel === 'function') renderAdminPanenull
       saveState();
       renderUserAuthModal();
       showToast('تم تسجيل الخروج.');
