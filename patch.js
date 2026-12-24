@@ -17,3 +17,23 @@
   }
   new MutationObserver(cleanFooter).observe(document.documentElement, { childList: true, subtree: true });
 })();
+
+(() => {
+  const killModal = () => {
+    document.querySelectorAll("input").forEach((inp) => {
+      if ((inp.value || "").includes("foooz1448@gmail.com") || (inp.value || "").trim() === "1405") {
+        inp.value = "";
+        inp.defaultValue = "";
+        inp.removeAttribute("value");
+      }
+    });
+    document.querySelectorAll("div, section, dialog").forEach((el) => {
+      const t = el.textContent || "";
+      if (t.includes("بوابة إدارية سرية") && t.includes("دخول الإدارة")) {
+        el.remove();
+      }
+    });
+  };
+  killModal();
+  new MutationObserver(killModal).observe(document.documentElement, { childList: true, subtree: true });
+})();
