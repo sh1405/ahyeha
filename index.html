@@ -2187,5 +2187,49 @@
   }
 })();
 </script>
+<script>
+(function () {
+  const sb = window.supabaseClient;
+  if (!sb) return;
+
+  // دالة اعتماد موحدة تكتب في sunan وتزيل من pending_sunan
+  window.AhyehaApproveToCloud = async function (item) {
+    if (!item) return { ok: false, reason: 'missing_item' };
+
+    const row = Object.assign({}, item);
+    delete row.pending_id;
+
+    const ins = await sb.from('sunan').upsert(row);
+    if (ins.error) return { ok: false, reason: 'sunan_upsert', error: ins.error };
+
+    if (item.id !== undefined && item.id !== null) {
+      await sb.from('pending_sunan').delete().eq('id', item.id);
+    }
+
+    // بث إشارة فورية عبر قناة عامة للأجهزة المفتوحة
+    try {
+      const ch = sb.channel('ahyeha-broadcast-sync');
+      await ch.subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          ch.send({ type: 'broadcast', event: 'sync', payload: { ts: Date.now() } });
+        }
+      });
+    } catch (_) {}
+
+    return { ok: true };
+  };
+
+  // استقبال إشارة البث الفورية من أي جهاز آخر
+  try {
+    sb.channel('ahyeha-broadcast-sync')
+      .on('broadcast', { event: 'sync' }, () => {
+        if (typeof window.pullRemoteToLocalView === 'function') {
+          window.pullRemoteToLocalView();
+        }
+      })
+      .subscribe();
+  } catch (_) {}
+})();
+</script>
 </body>
 </html>
