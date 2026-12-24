@@ -2281,5 +2281,180 @@
   });
 })();
 </script>
+<script>
+(function () {
+  const ADMIN_EMAIL = 'YOUR_ADMIN_EMAIL_HERE'; // ضعي إيميلك هنا بحروف صغيرة
+  const sb = window.supabaseClient;
+  const norm = (v) => String(v || '').trim().toLowerCase();
+
+  let homeParent = null;
+  let homeNextSibling = null;
+  let capturedPanel = null;
+
+  function cleanFooterOnly() {
+    const footer = document.querySelector('footer');
+    if (!footer) return;
+
+    footer.querySelectorAll(
+      '#adminGateModal, #adminPanel, #ahyehaTrashBox, [data-admin-panel], [data-open-admin], [href="#adminGateModal"], #openAdminBtn, #adminGateTrigger'
+    ).forEach((el) => {
+      if (el.closest('#ahyehaAdminDrawerMount')) return;
+      el.remove();
+    });
+
+    footer.querySelectorAll('a, button').forEach((el) => {
+      if (el.querySelector('img, svg')) return;
+      const txt = (el.textContent || '').trim();
+      if (/بوابة\s*الدخول|بوابة\s*الإدارة|لوحة\s*الإدارة|admin\s*gate|admin\s*panel/i.test(txt)) {
+        el.remove();
+      }
+    });
+  }
+
+  function locateFullAdminPanel() {
+    if (capturedPanel && document.body.contains(capturedPanel)) return capturedPanel;
+    const candidates = [
+      document.getElementById('adminPanel'),
+      document.getElementById('adminDashboard'),
+      document.querySelector('[data-admin-panel]'),
+      document.querySelector('.admin-panel'),
+      document.getElementById('adminGateModal')
+    ].filter(Boolean);
+
+    capturedPanel = candidates[0] || null;
+    if (capturedPanel && !homeParent) {
+      homeParent = capturedPanel.parentNode;
+      homeNextSibling = capturedPanel.nextSibling;
+    }
+    return capturedPanel;
+  }
+
+  function hideAdminFromPublic() {
+    const panel = locateFullAdminPanel();
+    if (panel && !panel.closest('#ahyehaAdminDrawerMount')) {
+      panel.classList.add('hidden');
+      panel.style.display = 'none';
+    }
+    const drawer = document.getElementById('ahyehaAdminDrawerMount');
+    if (drawer) {
+      drawer.classList.add('hidden');
+      drawer.style.display = 'none';
+    }
+    document.getElementById('ahyehaAccountAdminBtn')?.remove();
+  }
+
+  function restorePanelHome() {
+    const panel = locateFullAdminPanel();
+    if (!panel || !homeParent) return;
+    panel.classList.add('hidden');
+    panel.style.display = 'none';
+    if (homeNextSibling && homeNextSibling.parentNode === homeParent) {
+      homeParent.insertBefore(panel, homeNextSibling);
+    } else {
+      homeParent.appendChild(panel);
+    }
+  }
+
+  function openFullAdminDrawer(email) {
+    const panel = locateFullAdminPanel();
+    let drawer = document.getElementById('ahyehaAdminDrawerMount');
+    if (!drawer) {
+      drawer = document.createElement('div');
+      drawer.id = 'ahyehaAdminDrawerMount';
+      drawer.className = 'fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4';
+      drawer.innerHTML = `
+        <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
+          <div class="flex items-center justify-between border-b pb-3">
+            <div>
+              <h3 class="font-kufi text-base font-bold text-charcoal">لوحة الإدارة الكاملة</h3>
+              <p class="text-xs text-stone-500" id="ahyehaAdminSessionEmail"></p>
+            </div>
+            <button type="button" id="ahyehaCloseAdminDrawerBtn" class="px-3 py-1.5 rounded-xl bg-stone-200 text-charcoal text-xs font-bold cursor-pointer">
+              إغلاق
+            </button>
+          </div>
+          <div id="ahyehaAdminDrawerBody" class="space-y-4"></div>
+        </div>
+      `;
+      document.body.appendChild(drawer);
+      drawer.querySelector('#ahyehaCloseAdminDrawerBtn').addEventListener('click', () => {
+        restorePanelHome();
+        drawer.classList.add('hidden');
+        drawer.style.display = 'none';
+      });
+    }
+
+    drawer.querySelector('#ahyehaAdminSessionEmail').textContent = email;
+    const body = drawer.querySelector('#ahyehaAdminDrawerBody');
+    body.innerHTML = '';
+
+    if (panel) {
+      panel.classList.remove('hidden');
+      panel.style.display = 'block';
+      body.appendChild(panel);
+    }
+
+    const trashBox = document.getElementById('ahyehaTrashBox');
+    if (trashBox && !body.contains(trashBox)) {
+      trashBox.classList.remove('hidden');
+      trashBox.style.display = 'block';
+      body.appendChild(trashBox);
+    }
+
+    drawer.classList.remove('hidden');
+    drawer.style.display = 'flex';
+  }
+
+  function ensureHeaderAdminButton(email) {
+    let btn = document.getElementById('ahyehaAccountAdminBtn');
+    if (!btn) {
+      const header = document.querySelector('header') || document.body;
+      const bar = header.querySelector('#userMenu, .user-menu, [data-user-menu], nav') || header;
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'ahyehaAccountAdminBtn';
+      btn.textContent = 'الإدارة';
+      btn.className = 'px-3 py-1.5 rounded-xl bg-emeraldDeep text-white text-xs font-bold cursor-pointer';
+      bar.appendChild(btn);
+    }
+    btn.onclick = () => openFullAdminDrawer(email);
+  }
+
+  async function syncAll() {
+    cleanFooterOnly();
+    if (!sb?.auth) {
+      restorePanelHome();
+      hideAdminFromPublic();
+      return;
+    }
+    try {
+      const { data } = await sb.auth.getSession();
+      const email = norm(data?.session?.user?.email);
+      if (email && ADMIN_EMAIL && email === norm(ADMIN_EMAIL)) {
+        ensureHeaderAdminButton(email);
+      } else {
+        restorePanelHome();
+        hideAdminFromPublic();
+      }
+    } catch (_) {
+      restorePanelHome();
+      hideAdminFromPublic();
+    }
+  }
+
+  new MutationObserver(cleanFooterOnly).observe(document.documentElement, {
+    childList: true,
+    subtree: true
+  });
+  sb?.auth?.onAuthStateChange(syncAll);
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncAll);
+  } else {
+    syncAll();
+  }
+})();
+</script>
+
 </body>
 </html>
