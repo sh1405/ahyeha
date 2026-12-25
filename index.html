@@ -2195,23 +2195,25 @@ if (typeof renderAdminPanel === 'function') renderAdminPanel();
 
 <script>
 (() => {
-  const TARGET = 'الجمعة 16 رجب 1448هـ';
-  const fix = () => {
-    const root = document.querySelector('footer') || document.body;
-    if (!root) return;
-    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const OLD_DATE = 'الخميس 24 ديسمبر 2026 م • 14 رجب 1448 هـ';
+  const NEW_DATE = 'الجمعة 25 ديسمبر 2026 م • 16 رجب 1448 هـ';
+
+  const fixDate = () => {
+    const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
     let n;
-    while ((n = w.nextNode())) {
-      if (/(الخميس|الجمعة|رجب|1448)/.test(n.nodeValue || '')) {
-        n.nodeValue = n.nodeValue.replace(
-          /(الخميس|الجمعة)?\s*(?:\d{1,2}\s*)?(?:رجب\s*)?1448هـ?/g,
-          TARGET
-        );
+    while ((n = walker.nextNode())) {
+      const val = n.nodeValue || '';
+      if (val.includes(OLD_DATE) || (val.includes('24 ديسمبر 2026') && val.includes('14 رجب 1448'))) {
+        n.nodeValue = val
+          .replace(OLD_DATE, NEW_DATE)
+          .replace('الخميس 24 ديسمبر 2026 م', 'الجمعة 25 ديسمبر 2026 م')
+          .replace('14 رجب 1448 هـ', '16 رجب 1448 هـ');
       }
     }
   };
-  fix();
-  new MutationObserver(fix).observe(document.documentElement, { childList: true, subtree: true });
+
+  fixDate();
+  new MutationObserver(fixDate).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
  </body>
