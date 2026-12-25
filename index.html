@@ -2216,43 +2216,53 @@ if (typeof renderAdminPanel === 'function') renderAdminPanel();
   new MutationObserver(fixDate).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
+
 <script>
 (() => {
-  const NEW_TEXT = 'قال كعب بن مالك في الحديث الطويل: "وكان إذا قدم من سفر بدأ بالمسجد فركع ركعتين ثم جلس للناس". رواه البخاري حديث رقم 4418 ومسلم برقم 2767، 2769 واللفظ لمسلم';
+  const NEW_SOURCE = 'رواه البخاري برقم 4418 ومسلم برقم 2767، 2769 واللفظ لمسلم';
+  const NEW_HADITH = 'قال كعب بن مالك في الحديث الطويل: "وكان إذا قدم من سفر بدأ بالمسجد فركع ركعتين ثم جلس للناس"';
 
-  const fixOnce = () => {
-    const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
-    const nodes = [];
-    let n;
-    while ((n = walker.nextNode())) nodes.push(n);
+  const fixTravelCard = () => {
+    const allCards = document.querySelectorAll('div, section, article');
+    for (const card of allCards) {
+      const txt = card.textContent || '';
+      if (!txt.includes('الصلاة ركعتين في المسجد عند الرجوع من السفر')) continue;
+      if (card.dataset.travelFixed === '1') return;
 
-    for (const node of nodes) {
-      const val = node.nodeValue || '';
-      if (val.includes('إذا قدم من سفر بدأ بالمسجد فركع ركعتين ثم جلس')) {
-        const parent = node.parentElement;
-        if (parent?.dataset.hadithDone === '1') continue;
-        node.nodeValue = NEW_TEXT;
-        if (parent) parent.dataset.hadithDone = '1';
+      const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+      let node;
+      let changed = false;
+
+      while ((node = walker.nextNode())) {
+        const val = (node.nodeValue || '').trim();
+        if (!val) continue;
+
+        if (val.includes('متفق عليه (البخاري ومسلم)') || val.includes('متفق عليه')) {
+          node.nodeValue = NEW_SOURCE;
+          changed = true;
+        } else if (val.includes('إذا قدم من سفر بدأ بالمسجد فركع ركعتين ثم جلس')) {
+          node.nodeValue = NEW_HADITH;
+          changed = true;
+        }
+      }
+
+      if (changed) {
+        card.dataset.travelFixed = '1';
       }
     }
   };
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', fixOnce, { once: true });
+    document.addEventListener('DOMContentLoaded', fixTravelCard, { once: true });
   } else {
-    fixOnce();
+    fixTravelCard();
   }
 
-  const observer = new MutationObserver(() => {
-    if (document.querySelector('[data-hadith-done="1"]')) {
-      observer.disconnect();
-      return;
-    }
-    fixOnce();
+  new MutationObserver(fixTravelCard).observe(document.documentElement, {
+    childList: true,
+    subtree: true
   });
-
-  observer.observe(document.documentElement, { childList: true, subtree: true });
 })();
-</script>
+</script>  
 </body>
 </html>
