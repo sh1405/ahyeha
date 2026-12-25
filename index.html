@@ -1672,42 +1672,101 @@
       renderUserAuthModal();
       updateGlobalCounters();
       showToast('تم انضمام الحلقة وربطها بحسابك.');
-    });
+    })
+    
+document.getElementById('customSunnahForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
 
-    document.getElementById('customSunnahForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const title = document.getElementById('csTitle').value.trim();
-      const source = document.getElementById('csSource').value.trim();
-      const hadith = document.getElementById('csHadith').value.trim();
-      const howTo = document.getElementById('csHowTo').value.trim();
-      const creator = document.getElementById('csCreator').value.trim();
-      const country = document.getElementById('csCountry').value.trim();
-      const hideName = document.getElementById('csHideName').checked;
-      const condition = document.getElementById('csCondition')?.value.trim() || '';
+  const form = e.currentTarget;
+  const btn = form.querySelector('button[type="submit"]');
 
-      state.pendingSunan.unshift({
-        id: 'custom_' + Date.now(),
-        ownerId: state.currentUser ? state.currentUser.id : null,
-        ownerEmail: state.currentUser ? state.currentUser.email : null,
-        title,
-        source,
-        hadith,
-        howTo,
-        creator,
-        country,
-        hideName,
-        condition,
-        status: 'pending'
-      });
+  const title = document.getElementById('csTitle').value.trim();
+  const source = document.getElementById('csSource').value.trim();
+  const hadith = document.getElementById('csHadith').value.trim();
+  const howTo = document.getElementById('csHowTo').value.trim();
+  const creator = document.getElementById('csCreator').value.trim();
+  const country = document.getElementById('csCountry').value.trim();
+  const hideName = document.getElementById('csHideName').checked;
+  const condition = document.getElementById('csCondition')?.value.trim() || '';
 
-      saveState();
-      e.target.reset();
-      renderPendingUserBox();
-      renderAdminPanel();
-      updateGlobalCounters();
-      showToast('تم إرسال السنة إلى الإدارة للمراجعة قبل النشر.');
-    });
+  const sb = window.supabaseClient;
 
+  if (!sb) {
+    showToast('تعذر الاتصال بقاعدة البيانات. لم تُرسل السنة.');
+    return;
+  }
+
+  if (!title || !source || !hadith || !howTo || !country) {
+    showToast('يرجى استكمال الحقول المطلوبة.');
+    return;
+  }
+
+  if (btn) btn.disabled = true;
+
+  try {
+    const { data: authData, error: authError } = await sb.auth.getSession();
+
+    if (authError) throw authError;
+
+    const session = authData?.session;
+
+    const row = {
+      title: title,
+      category: 'مقترحة',
+      summary: JSON.stringify({
+        hadith: hadith,
+        howTo: howTo,
+        creator: creator,
+        country: country,
+        hideName: hideName,
+        condition: condition
+      }),
+      source: source,
+      status: 'pending',
+      submitted_by: session?.user?.id || null
+    };
+
+    const { data, error } = await sb
+      .from('pending_sunan')
+      .insert([row])
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    const savedItem = {
+      id: data.id,
+      ownerId: session?.user?.id || null,
+      ownerEmail: session?.user?.email || null,
+      title: title,
+      source: source,
+      hadith: hadith,
+      howTo: howTo,
+      creator: creator,
+      country: country,
+      hideName: hideName,
+      condition: condition,
+      status: 'pending'
+    };
+
+    state.pendingSunan = state.pendingSunan || [];
+    state.pendingSunan.unshift(savedItem);
+
+    saveState();
+    form.reset();
+    renderPendingUserBox();
+    renderAdminPanel();
+    updateGlobalCounters();
+
+    showToast('تم حفظ السنة في قاعدة البيانات وإرسالها للمراجعة.');
+
+  } catch (error) {
+    console.error('Ahyeha submission error:', error);
+    showToast('لم تُرسل السنة. سبب الخطأ: ' + (error.message || 'خطأ غير معروف'));
+  } finally {
+  if (btn) btn.disabled = false;
+  }
+});
     document.getElementById('legacyForm').addEventListener('submit', (e) => {
       e.preventDefault();
       requireUserAccount(() => {
