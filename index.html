@@ -837,45 +837,45 @@
         id: 's_travel_rakatayn',
         occasion: 'travel',
         title: 'الصلاة ركعتين في المسجد عند الرجوع من السفر',
-        source: 'متفق عليه (البخاري ومسلم)',
+        source: 'رواه البخاري حديث رقم 4418 ومسلم برقم 2767، 2769 واللفظ لمسلم',
         grade: 'صحيح',
-        hadith: '«إذا قدم من سفر بدأ بالمسجد فركع ركعتين ثم جلس»',
+        hadith: 'قال كعب بن مالك في الحديث الطويل: "وكان إذا قدم من سفر بدأ بالمسجد فركع ركعتين ثم جلس للناس"',
         howTo: 'إذا رجعت من سفرك فابدأ بالمسجد فصلِّ ركعتين قبل أن تدخل بيتك.'
       },
       {
         id: 's_shoes_order',
         occasion: 'daily',
         title: 'خلع الحذاء باليسار ولبسه باليمين',
-        source: 'صحيح مسلم',
+        source: 'أخرجه البخاري برقم ٥٨٥٥ و مسلم برقم ٢٠٩٧ واللفظ للبخاري',
         grade: 'صحيح',
-        hadith: '«إذا انتعل أحدكم فليبدأ باليمنى، وإذا نزع فليبدأ باليسرى»',
+        hadith: 'عن أبي هريرة رضي الله عنه أن رسول الله صلى الله عليه وسلم قال: " إذا انتعل أحدكم فليبدأ باليمين، وإذا نزع فليبدأ بالشمال، ليكن اليمنى أولهما تنعل وآخرهما تنزع"',
         howTo: 'ابدأ بالقدم اليمنى عند اللبس، وباليسرى عند الخلع.'
       },
       {
         id: 's_volunteer_other_spot',
         occasion: 'daily',
         title: 'التطوّع في غير موضع الفريضة',
-        source: 'صحيح مسلم',
+        source: 'رواه مسلم برقم 883',
         grade: 'صحيح',
-        hadith: 'نهيه ﷺ أن يُوصل صلاة بصلاة حتى يتكلم أو يخرج.',
+        hadith: 'عن معاوية رضي الله عنه قال: "إذا صليت الجمعة فلا تصلها بصلاة حتى تكلم أو تخرج، فإن رسول الله صلى الله عليه وسلم أمرنا بذلك: أن لا توصل صلاة بصلاة حتى نتكلم أو نخرج"',
         howTo: 'افصل بين الفريضة والنافلة بالسلام ثم كلام يسير أو بالانتقال إلى موضع آخر.'
       },
       {
         id: 's_rinsing_one_handful',
         occasion: 'daily',
         title: 'المضمضة والاستنشاق من غرفة واحدة',
-        source: 'صحيح البخاري ومسلم',
+        source: 'أخرجه البخاري برقم 191 ومسلم برقم 235 واللفظ لمسلم',
         grade: 'صحيح',
-        hadith: 'أنه تمضمض واستنشق من كفٍّ واحدة فعل ذلك ثلاثًا.',
+        hadith: 'عن عبد الله بن زيد رضي الله عنه في صفة وضوء رسول الله صلى الله عليه وسلم: "ثم أدخل يده فاستخرجها فمضمض واستنشق من كف واحدة، ففعل ذلك ثلاثا"',
         howTo: 'خذ غرفة ماء واحدة في كفك فتمضمض من جزء منها واستنشق من الباقي في الوضوء.'
       },
       {
         id: 's_first_fruit_dua',
         occasion: 'seasonal',
         title: 'الدعاء عند رؤية باكورة الثمر',
-        source: 'صحيح مسلم',
+        source: 'رواه مسلم برقم 1373',
         grade: 'صحيح',
-        hadith: '«اللهم بارك لنا في ثمرنا، وبارك لنا في مدينتنا، وبارك لنا في صاعنا، وبارك لنا في مدّنا»',
+        hadith: 'عن أبي هريرة رضي الله عنه قال: "كان الناس إذا رأوا أول الثمر جاءوا به إلى النبي صلى الله عليه وسلم، فإذا أخذه رسول الله صلى الله عليه وسلم قال: اللهم بارك لنا في ثمرنا، وبارك لنا في مدينتنا، وبارك لنا في صاعنا، وبارك لنا في مدنا، اللهم إن إبراهيم عبدك وخليلك ونبيك، وإني عبدك ونبيك، وإنه دعاك لمكة، وإني أدعوك للمدينة بمثل ما دعاك لمكة ومثله معه"، قال: ثم يدعو أصغر وليد له فيعطيه ذلك الثمر.',
         howTo: 'إذا أُتيت بأول ثمار الموسم فادعُ بالبركة في ثمرك وبلدك، ثم ناولها أصغر من يحضرك من الصغار.'
       }
     ];
@@ -2216,139 +2216,6 @@ if (typeof renderAdminPanel === 'function') renderAdminPanel();
   new MutationObserver(fixDate).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
-
- (() => {
-  const TRAVEL_SOURCE = 'رواه البخاري برقم 4418 ومسلم برقم 2767، 2769 واللفظ لمسلم';
-  const TRAVEL_HADITH = 'قال كعب بن مالك في الحديث الطويل: "وكان إذا قدم من سفر بدأ بالمسجد فركع ركعتين ثم جلس للناس"';
-
-  const replaceTravelInContainer = (container) => {
-    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
-    let node;
-    let changed = false;
-
-    while ((node = walker.nextNode())) {
-      const raw = node.nodeValue || '';
-      const trimmed = raw.trim();
-      if (!trimmed) continue;
-
-      if (/متفق عليه/.test(trimmed) && raw !== TRAVEL_SOURCE) {
-        node.nodeValue = TRAVEL_SOURCE;
-        changed = true;
-      } else if (/إذا قدم من سفر بدأ بالمسجد فركع ركعتين ثم جلس/.test(raw) && raw !== TRAVEL_HADITH) {
-        node.nodeValue = TRAVEL_HADITH;
-        changed = true;
-      }
-    }
-    return changed;
-  };
-
-  const applyTravelHadithUpdate = () => {
-    const cards = document.querySelectorAll('div, section, article');
-
-    for (const card of cards) {
-      const text = card.textContent || '';
-      if (
-        card.dataset.hadithTravelDone !== '1' &&
-        text.includes('الصلاة ركعتين في المسجد عند الرجوع من السفر')
-      ) {
-        const ok = replaceTravelInContainer(card);
-        if (ok) card.dataset.hadithTravelDone = '1';
-      }
-    }
-  };
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', applyTravelHadithUpdate, { once: true });
-  } else {
-    applyTravelHadithUpdate();
-  }
-
-  new MutationObserver(applyTravelHadithUpdate).observe(document.documentElement, {
-    childList: true,
-    subtree: true
-  });
-})();
-(() => {
-  const TRAVEL_SOURCE = 'رواه البخاري برقم 4418 ومسلم برقم 2767، 2769 واللفظ لمسلم';
-  const TRAVEL_HADITH = 'قال كعب بن مالك في الحديث الطويل: "وكان إذا قدم من سفر بدأ بالمسجد فركع ركعتين ثم جلس للناس"';
-
-  const SHOES_SOURCE = 'أخرجه البخاري برقم ٥٨٥٥ و مسلم برقم ٢٠٩٧ واللفظ للبخاري';
-  const SHOES_HADITH = 'عن أبي هريرة رضي الله عنه أن رسول الله صلى الله عليه وسلم قال: " إذا انتعل أحدكم فليبدأ باليمين، وإذا نزع فليبدأ بالشمال، ليكن اليمنى أولهما تنعل وآخرهما تنزع"';
-
-  const replaceInContainer = (container, sourceMatcher, newSource, hadithMatcher, newHadith) => {
-    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
-    let node;
-    let changed = false;
-
-    while ((node = walker.nextNode())) {
-      const raw = node.nodeValue || '';
-      const trimmed = raw.trim();
-      if (!trimmed) continue;
-
-      if (sourceMatcher.test(trimmed)) {
-        if (raw !== newSource) {
-          node.nodeValue = newSource;
-          changed = true;
-        }
-      } else if (hadithMatcher.test(raw)) {
-        if (raw !== newHadith) {
-          node.nodeValue = newHadith;
-          changed = true;
-        }
-      }
-    }
-    return changed;
-  };
-
-  const applyHadithUpdates = () => {
-    const cards = document.querySelectorAll('div, section, article');
-
-    for (const card of cards) {
-      const text = card.textContent || '';
-
-      // 1) بطاقة القدوم من السفر
-      if (
-        card.dataset.hadithTravelDone !== '1' &&
-        text.includes('الصلاة ركعتين في المسجد عند الرجوع من السفر')
-      ) {
-        const ok = replaceInContainer(
-          card,
-          /متفق عليه/,
-          TRAVEL_SOURCE,
-          /إذا قدم من سفر بدأ بالمسجد فركع ركعتين ثم جلس/,
-          TRAVEL_HADITH
-        );
-        if (ok) card.dataset.hadithTravelDone = '1';
-      }
-
-      // 2) بطاقة الانتعال
-      if (
-        card.dataset.hadithShoesDone !== '1' &&
-        text.includes('إذا انتعل أحدكم فليبدأ باليمنى')
-      ) {
-        const ok = replaceInContainer(
-          card,
-          /(متفق عليه|البخاري|مسلم|صحيح)/,
-          SHOES_SOURCE,
-          /إذا انتعل أحدكم فليبدأ باليمنى،?\s*وإذا نزع فليبدأ باليسرى/,
-          SHOES_HADITH
-        );
-        if (ok) card.dataset.hadithShoesDone = '1';
-      }
-    }
-  };
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', applyHadithUpdates, { once: true });
-  } else {
-    applyHadithUpdates();
-  }
-
-  new MutationObserver(applyHadithUpdates).observe(document.documentElement, {
-    childList: true,
-    subtree: true
-  });
-})();
 
 </body>
 </html>
