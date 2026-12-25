@@ -670,3 +670,4 @@
   renderEverything();
   refreshSession().then(loadAll);
 })();
+<script src="./hadiths/hadiths.js" defer></script>
