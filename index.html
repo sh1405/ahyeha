@@ -2067,5 +2067,77 @@ if (typeof renderAdminPanel === 'function') renderAdminPanel();
   });
 })();
 </script>
+<script>
+(() => {
+  const TARGET = 'سلاسل إحياء متصلة';
+  const REMOVE_PHRASE = /توثيق\s*علمي\s*وخصوصية\s*تامة/g;
+
+  const cleanBadge = () => {
+    const root = document.body || document.documentElement;
+    if (!root) return;
+
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    let node;
+    while ((node = walker.nextNode())) {
+      nodes.push(node);
+    }
+
+    for (const n of nodes) {
+      const val = n.nodeValue || '';
+
+      // 1) إذا كانت الجملتان في نفس العقدة النصية
+      if (val.includes(TARGET) && /توثيق\s*علمي/.test(val)) {
+        n.nodeValue = val
+          .replace(/•?\s*توثيق\s*علمي\s*وخصوصية\s*تامة/g, '')
+          .replace(/\s*[•·\-–—|]+\s*$/, '')
+          .trimEnd();
+        continue;
+      }
+
+      // 2) إذا كانت "توثيق علمي وخصوصية تامة" في عنصر مستقل
+      if (REMOVE_PHRASE.test(val)) {
+        const parent = n.parentElement;
+        if (parent && parent.textContent.replace(REMOVE_PHRASE, '').replace(/[•·\s]/g, '') === '') {
+          // حذف العنصر السابق إذا كان مجرد نقطة فاصلة "•"
+          const prev = parent.previousElementSibling;
+          if (prev && /^[•·\-–—|]+$/.test((prev.textContent || '').trim())) {
+            prev.remove();
+          }
+          parent.remove();
+        } else {
+          n.nodeValue = val
+            .replace(/•?\s*توثيق\s*علمي\s*وخصوصية\s*تامة/g, '')
+            .replace(/^\s*[•·\-–—|]+\s*/, '')
+            .trim();
+        }
+        continue;
+      }
+
+      // 3) حذف النقطة الفاصلة "•" فقط إذا كانت في عنصر مستقل بعد "سلاسل إحياء متصلة"
+      if (/^[•·]+$/.test(val.trim())) {
+        const el = n.parentElement;
+        const containerText = el?.parentElement?.textContent || '';
+        if (containerText.includes(TARGET) && el) {
+          el.remove();
+        } else {
+          n.nodeValue = '';
+        }
+      }
+    }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', cleanBadge, { once: true });
+  } else {
+    cleanBadge();
+  }
+
+  new MutationObserver(cleanBadge).observe(document.body || document.documentElement, {
+    childList: true,
+    subtree: true
+  });
+})();
+</script>
 </body>
 </html>
