@@ -2139,5 +2139,58 @@ if (typeof renderAdminPanel === 'function') renderAdminPanel();
   });
 })();
 </script>
+<script>
+(() => {
+  const OLD_BTN = 'الصدقة الجارية';
+  const NEW_BTN = 'إحياء سُنَّة عن الغير';
+  const REMOVE_TITLE = /سلاسل\s*الصدقة\s*الجارية\s*للأبناء/g;
+
+  const updateSadaqahText = () => {
+    const root = document.body || document.documentElement;
+    if (!root) return;
+
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    let node;
+    while ((node = walker.nextNode())) {
+      nodes.push(node);
+    }
+
+    for (const n of nodes) {
+      const val = n.nodeValue || '';
+
+      // 1) حذف عبارة "سلاسل الصدقة الجارية للأبناء" مع إبقاء الباقي
+      if (REMOVE_TITLE.test(val)) {
+        const parent = n.parentElement;
+        const cleaned = val.replace(REMOVE_TITLE, '').trim();
+
+        if (!cleaned && parent && parent.textContent.replace(REMOVE_TITLE, '').trim() === '') {
+          // إذا كان العنوان داخل عنصر مستقل تماماً، نحذف العنصر نفسه حتى لا يترك فراغاً
+          parent.remove();
+        } else {
+          n.nodeValue = cleaned;
+        }
+        continue;
+      }
+
+      // 2) تغيير زر "الصدقة الجارية" إلى "إحياء سُنَّة عن الغير"
+      if (val.trim() === OLD_BTN) {
+        n.nodeValue = val.replace(OLD_BTN, NEW_BTN);
+      }
+    }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', updateSadaqahText, { once: true });
+  } else {
+    updateSadaqahText();
+  }
+
+  new MutationObserver(updateSadaqahText).observe(document.body || document.documentElement, {
+    childList: true,
+    subtree: true
+  });
+})();
+</script>
 </body>
 </html>
