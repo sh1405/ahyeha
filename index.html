@@ -2216,5 +2216,35 @@ if (typeof renderAdminPanel === 'function') renderAdminPanel();
   new MutationObserver(fixDate).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
- </body>
+<script>
+(() => {
+  const OLD_TEXT = 'إذا قدم من سفر بدأ بالمسجد فركع ركعتين ثم جلس»';
+  const NEW_TEXT = 'قال كعب بن مالك في الحديث الطويل: "وكان إذا قدم من سفر بدأ بالمسجد فركع ركعتين ثم جلس للناس". رواه البخاري حديث رقم 4418 ومسلم برقم 2767، 2769 واللفظ لمسلم';
+
+  const replaceHadith = () => {
+    const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const val = node.nodeValue || '';
+      if (val.includes('إذا قدم من سفر بدأ بالمسجد فركع ركعتين ثم جلس')) {
+        node.nodeValue = val
+          .replace(OLD_TEXT, NEW_TEXT)
+          .replace(/«?إذا قدم من سفر بدأ بالمسجد فركع ركعتين ثم جلس»?/, NEW_TEXT);
+      }
+    }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', replaceHadith, { once: true });
+  } else {
+    replaceHadith();
+  }
+
+  new MutationObserver(replaceHadith).observe(document.documentElement, {
+    childList: true,
+    subtree: true
+  });
+})();
+</script>
+</body>
 </html>
