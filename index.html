@@ -1378,7 +1378,7 @@
       showToast('تم إرسال الإشعار.');
     });
 
-    function renderPendingUserBox() {
+   function renderPendingUserBox() {
       const box = document.getElementById('userPendingBox');
       const items = state.pendingSunan || [];
       if (!items.length) {
@@ -1396,7 +1396,7 @@
           }).join('')}
         </div>
       `;
-    }
+    } 
 
     function renderSunan() {
       const q = (document.getElementById('searchSunnah').value || '').trim().toLowerCase();
