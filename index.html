@@ -2193,6 +2193,26 @@ if (typeof renderAdminPanel === 'function') renderAdminPanel();
 })();
 </script>
 
-<script>document.addEventListener('DOMContentLoaded',()=>{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(/الخميس|14\s*رجب|15\s*رجب/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/(الخميس|الجمعة)?\s*(14|15)?\s*رجب\s*1448هـ?/g,'الجمعة 16 رجب 1448هـ');});</script>
+<script>
+(() => {
+  const TARGET = 'الجمعة 16 رجب 1448هـ';
+  const fix = () => {
+    const root = document.querySelector('footer') || document.body;
+    if (!root) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = w.nextNode())) {
+      if (/(الخميس|الجمعة|رجب|1448)/.test(n.nodeValue || '')) {
+        n.nodeValue = n.nodeValue.replace(
+          /(الخميس|الجمعة)?\s*(?:\d{1,2}\s*)?(?:رجب\s*)?1448هـ?/g,
+          TARGET
+        );
+      }
+    }
+  };
+  fix();
+  new MutationObserver(fix).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
  </body>
 </html>
