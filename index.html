@@ -2216,53 +2216,5 @@ if (typeof renderAdminPanel === 'function') renderAdminPanel();
   new MutationObserver(fixDate).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
-
-<script>
-(() => {
-  const NEW_SOURCE = 'رواه البخاري برقم 4418 ومسلم برقم 2767، 2769 واللفظ لمسلم';
-  const NEW_HADITH = 'قال كعب بن مالك في الحديث الطويل: "وكان إذا قدم من سفر بدأ بالمسجد فركع ركعتين ثم جلس للناس"';
-
-  const fixTravelCard = () => {
-    const allCards = document.querySelectorAll('div, section, article');
-    for (const card of allCards) {
-      const txt = card.textContent || '';
-      if (!txt.includes('الصلاة ركعتين في المسجد عند الرجوع من السفر')) continue;
-      if (card.dataset.travelFixed === '1') return;
-
-      const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
-      let node;
-      let changed = false;
-
-      while ((node = walker.nextNode())) {
-        const val = (node.nodeValue || '').trim();
-        if (!val) continue;
-
-        if (val.includes('متفق عليه (البخاري ومسلم)') || val.includes('متفق عليه')) {
-          node.nodeValue = NEW_SOURCE;
-          changed = true;
-        } else if (val.includes('إذا قدم من سفر بدأ بالمسجد فركع ركعتين ثم جلس')) {
-          node.nodeValue = NEW_HADITH;
-          changed = true;
-        }
-      }
-
-      if (changed) {
-        card.dataset.travelFixed = '1';
-      }
-    }
-  };
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', fixTravelCard, { once: true });
-  } else {
-    fixTravelCard();
-  }
-
-  new MutationObserver(fixTravelCard).observe(document.documentElement, {
-    childList: true,
-    subtree: true
-  });
-})();
-</script>  
 </body>
 </html>
