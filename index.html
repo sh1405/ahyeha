@@ -2039,5 +2039,33 @@ if (typeof renderAdminPanel === 'function') renderAdminPanel();
   </script>
 <!-- إصلاح أحيها: الربط بقاعدة البيانات ولوحة الإدارة -->
 <script src="./ahyeha-fix.js"></script>
+<script>
+(() => {
+  const OLD_TEXT = '«أحيها» منصة تفاعلية حيّة لإحياء السنن النبوية التي قلَّ العمل بها أو اندثرت، في سلسلةٍ إحياء متصلة من محييها، لتكون بابًا للأجر الجاري إن شاء الله، وميزانًا يُحفظ فيه أثر كل قلبٍ عمل بها وعلّمها غيره.';
+  const NEW_TEXT = '«أحيها» لتُحيا السنن، ويعظم الأجر، ويمتد الأثر. منصة تفاعلية لإحياء السنن النبوية التي قلَّ العمل بها أو اندثرت، في سلسلةِ خيرٍ يتعاقب عليها المُحيون، وأجورٍ تجري عليهم بعد المنون.';
+
+  const replacePhrase = () => {
+    const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const val = node.nodeValue || '';
+      if (val.includes('منصة تفاعلية حيّة لإحياء السنن النبوية') || val.includes(OLD_TEXT)) {
+        node.nodeValue = val.replace(OLD_TEXT, NEW_TEXT);
+      }
+    }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', replacePhrase, { once: true });
+  } else {
+    replacePhrase();
+  }
+
+  new MutationObserver(replacePhrase).observe(document.body || document.documentElement, {
+    childList: true,
+    subtree: true
+  });
+})();
+</script>
 </body>
 </html>
