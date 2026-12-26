@@ -49,7 +49,16 @@
     };
 
   </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  // يظهر أي خطأ غير متوقع للزائر بدل أن يتوقف الزر بصمت
+  (function () {
+    function say(m) { try { var t = document.getElementById('toast'); if (t) { t.textContent = m; t.classList.remove('hidden'); clearTimeout(say._t); say._t = setTimeout(function () { t.classList.add('hidden'); }, 6000); } } catch (e) {} }
+    window.addEventListener('error', function (e) { if (e && e.message && !/Script error/i.test(e.message)) say('حدث خطأ في الصفحة: ' + e.message + ' — حدّث الصفحة وحاول مرة أخرى.'); });
+    window.addEventListener('unhandledrejection', function (e) { var r = e && e.reason; var m = (r && r.message) || String(r || ''); if (/fetch|network|load failed/i.test(m)) say('تعذّر الاتصال بالخادم. تأكد من الإنترنت ثم حاول مرة أخرى.'); });
+  })();
+</script>
+<script src="./supabase.es2017.js?v=2.121.0"></script>
+<script>if (!window.supabase) document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"><\/script>');</script>
 <script>if (!window.supabase) document.write('<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>');</script>
 <script>
   const SUPABASE_URL = 'https://dmatttzsunzdvlzhncic.supabase.co';
@@ -205,7 +214,7 @@
   </style>
 
 
-<style>#userAuthBtn{position:relative;z-index:5}button,a,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:rgba(0,0,0,.05)}</style>
+<style>#userAuthBtn{position:relative;z-index:5}#toast{z-index:2147483647!important;top:16px;bottom:auto!important;left:50%!important;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px)!important;text-align:center}button,a,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:rgba(0,0,0,.05)}</style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -759,7 +768,7 @@
           </div>
           <div>
             <label for="urPassword" class="block text-xs font-bold text-stone-700 mb-1">كلمة المرور</label>
-            <input id="urPassword" type="password" required minlength="4" placeholder="اختر كلمة مرور"
+            <input id="urPassword" type="password" required minlength="6" placeholder="كلمة مرور من 6 أحرف أو أكثر"
               class="w-full px-4 py-2.5 rounded-2xl bg-ivory border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30" />
           </div>
           <label class="flex items-center gap-2 text-xs text-stone-600 cursor-pointer">
@@ -787,7 +796,7 @@
           <form id="userRecoveryForm" class="space-y-3">
             <input id="recCode" type="text" required placeholder="رمز الاستعادة (6 أرقام)"
               class="w-full px-4 py-2.5 rounded-2xl bg-ivory border border-sand text-sm" />
-            <input id="recNewPassword" type="password" required minlength="4" placeholder="كلمة المرور الجديدة"
+            <input id="recNewPassword" type="password" required minlength="6" placeholder="كلمة المرور الجديدة"
               class="w-full px-4 py-2.5 rounded-2xl bg-ivory border border-sand text-sm" />
             <button type="submit" class="w-full py-3 rounded-2xl bg-emeraldDeep text-white font-semibold text-sm hover:bg-emeraldBright transition cursor-pointer">
               تحديث كلمة المرور
@@ -1982,7 +1991,7 @@ updateGlobalCounters();
     };
   };
 </script>
-<script src="./ahyeha-fix.js?v=20261226b"></script>
+<script src="./ahyeha-fix.js?v=20261226c"></script>
 <script>
 (() => {
   const OLD_TEXT = '«أحيها» منصة تفاعلية حيّة لإحياء السنن النبوية التي قلَّ العمل بها أو اندثرت، في سلسلةٍ إحياء متصلة من محييها، لتكون بابًا للأجر الجاري إن شاء الله، وميزانًا يُحفظ فيه أثر كل قلبٍ عمل بها وعلّمها غيره.';
