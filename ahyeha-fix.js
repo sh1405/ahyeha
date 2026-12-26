@@ -106,6 +106,17 @@
         sb.rpc('ah_pending_count')
       ]);
       if (subs.error) console.error('ah_submissions', subs.error);
+      // جلسة دخول قديمة أو منتهية في هذا الجهاز تمنع تحميل البيانات: نخرج منها ونعيد التحميل
+      const badAuth = [subs, nodes, legacy].some((r) => r && r.error && (r.status === 401 || /JWT|PGRST30/i.test(String(r.error.code || '') + ' ' + String(r.error.message || ''))));
+      if (badAuth && user && !loadAll._retried) {
+        loadAll._retried = true;
+        try { await Promise.race([sb.auth.signOut({ scope: 'local' }), new Promise((r) => setTimeout(r, 1500))]); } catch (_) {}
+        try { Object.keys(localStorage).forEach((k) => { if (k.startsWith('sb-')) localStorage.removeItem(k); }); } catch (_) {}
+        user = null; profile = null; isAdmin = false; cloud.msgs = [];
+        toast('انتهت جلسة الدخول في هذا الجهاز. سجّل دخولك مرة أخرى.');
+        return loadAll();
+      }
+      if (!badAuth) loadAll._retried = false;
       cloud.subs = subs.data || [];
       cloud.nodes = nodes.data || [];
       cloud.legacy = legacy.data || [];
