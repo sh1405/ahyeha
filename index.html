@@ -451,6 +451,10 @@
               <label for="treeSunnahSelect" class="block text-xs font-bold text-stone-700 mb-1.5">اختر السنة</label>
               <select id="treeSunnahSelect" class="w-full px-4 py-2.5 rounded-2xl bg-white border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30"></select>
             </div>
+            <div id="treeHadithBox" class="hidden space-y-1.5">
+              <p id="treeHadithText" class="font-amiri text-base text-emeraldDeep bg-white rounded-2xl p-3 border border-sand leading-loose"></p>
+              <p id="treeHadithSource" class="text-[11px] text-stone-500"></p>
+            </div>
 
             <div class="grid grid-cols-3 gap-2 text-center">
               <div class="rounded-2xl bg-white border border-sand p-2.5">
@@ -1503,6 +1507,12 @@
       const countries = [...new Set(nodes.map((n) => n.country).filter(Boolean))];
 
       document.getElementById('treeTitle').textContent = sunnah.title;
+      const hBox = document.getElementById('treeHadithBox');
+      if (hBox) {
+        document.getElementById('treeHadithText').textContent = sunnah.hadith || '';
+        document.getElementById('treeHadithSource').textContent = sunnah.source ? ('المصدر: ' + sunnah.source) : '';
+        hBox.classList.toggle('hidden', !sunnah.hadith);
+      }
       document.getElementById('treeSubtitle').textContent = nodes.length ? `سلسلة متصلة من ${nodes.length} حلقة` : 'لا توجد حلقات مسجّلة لهذه السنة بعد.';
       const nodeMap = new Map(nodes.map((n) => [n.id, n]));
       let maxDepth = 0;
