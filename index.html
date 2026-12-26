@@ -472,7 +472,7 @@
 
           <div class="rounded-3xl bg-ivory border border-sand p-5 space-y-3">
             <div class="flex items-center justify-between">
-              <h3 class="font-kufi text-base font-bold text-charcoal">خريطة الانتشار الحيّة</h3>
+              <h3 class="font-kufi text-base font-bold text-charcoal">خريطة الدول المشاركة في إحياء هذه السنة</h3>
               <span class="text-xs text-emeraldDeep font-semibold">متصلة</span>
             </div>
             <div class="relative h-44 rounded-2xl bg-gradient-to-br from-emerald-950 via-slate-900 to-indigo-950 overflow-hidden border border-slate-800 flex items-center justify-center">
@@ -483,7 +483,7 @@
               </svg>
               <div id="mapPinsLayer" class="absolute inset-0"></div>
               <div id="mapEmptyLabel" class="absolute text-xs text-stone-300 bg-black/40 px-3 py-1.5 rounded-full">
-                بانتظار أول حلقة إحياء لتظهر على الخريطة
+                لم تُسجَّل دول لهذه السنة بعد
               </div>
             </div>
             <div id="countriesChips" class="flex flex-wrap gap-1.5 text-xs"></div>
@@ -865,7 +865,34 @@
       'بريطانيا': { top: '34%', left: '47%' },
       'فرنسا': { top: '39%', left: '49%' },
       'أمريكا': { top: '45%', left: '22%' },
-      'كندا': { top: '32%', left: '21%' }
+      'كندا': { top: '32%', left: '21%' },
+      'الولايات المتحدة': { top: '45%', left: '22%' },
+      'البحرين': { top: '53%', left: '64%' },
+      'عمان': { top: '56%', left: '66%' },
+      'عُمان': { top: '56%', left: '66%' },
+      'اليمن': { top: '59%', left: '63%' },
+      'العراق': { top: '47%', left: '62%' },
+      'سوريا': { top: '46%', left: '59%' },
+      'لبنان': { top: '47%', left: '58%' },
+      'ليبيا': { top: '50%', left: '53%' },
+      'السودان': { top: '58%', left: '57%' },
+      'موريتانيا': { top: '54%', left: '42%' },
+      'الصومال': { top: '62%', left: '63%' },
+      'إيران': { top: '47%', left: '66%' },
+      'أفغانستان': { top: '46%', left: '69%' },
+      'الهند': { top: '55%', left: '72%' },
+      'بنغلاديش': { top: '54%', left: '75%' },
+      'نيجيريا': { top: '60%', left: '50%' },
+      'السنغال': { top: '57%', left: '42%' },
+      'ألمانيا': { top: '36%', left: '51%' },
+      'إسبانيا': { top: '42%', left: '46%' },
+      'إيطاليا': { top: '41%', left: '52%' },
+      'روسيا': { top: '30%', left: '65%' },
+      'الصين': { top: '45%', left: '78%' },
+      'اليابان': { top: '44%', left: '86%' },
+      'أستراليا': { top: '78%', left: '85%' },
+      'البرازيل': { top: '68%', left: '32%' },
+      'جنوب أفريقيا': { top: '78%', left: '55%' }
     };
 
     const DEFAULT_SUNAN = [
@@ -1498,7 +1525,7 @@
     function renderChainTree() {
       const sunnah = getAllSunan().find((s) => s.id === state.selectedSunnahId) || DEFAULT_SUNAN[0];
       const nodes = state.chains[sunnah.id] || [];
-      const countries = [...new Set(nodes.map((n) => n.country).filter(Boolean))];
+      const countries = [...new Set(nodes.map((n) => (n.country || '').trim()).filter((c) => c && c !== 'غير محدد'))];
 
       document.getElementById('treeTitle').textContent = sunnah.title;
       const hBox = document.getElementById('treeHadithBox');
