@@ -70,7 +70,7 @@
     state.pendingSunan = cloud.subs.filter((s) => isAdmin || s.owner_id === (user && user.id)).map(toPending);
     const onBehalf = cloud.subs.filter((s) => s.status === 'approved' && Array.isArray(s.history) && s.history[0] && s.history[0].on_behalf)
       .map((s) => ({ id: s.id, ownerId: s.owner_id, lovedOne: s.history[0].on_behalf, sunnah: s.title, count: (chains[s.id] || []).length || 1 }));
-    state.legacyChains = onBehalf.concat(cloud.legacy.map((l) => ({ id: l.id, ownerId: l.owner_id, lovedOne: l.loved_one, sunnah: l.sunnah, count: l.count || 1 })));
+    state.legacyChains = onBehalf; // السنن القديمة في ah_legacy نُشرت دون مراجعة فلا تُعرض
     state.currentUser = user ? {
       id: user.id,
       name: (profile && profile.name) || (user.user_metadata && user.user_metadata.name) || user.email.split('@')[0],
