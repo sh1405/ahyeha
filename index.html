@@ -236,9 +236,6 @@
           <button type="button" data-open-panel="libraryModal" class="px-3 py-2 rounded-xl hover:bg-emerald-50 hover:text-emeraldDeep transition cursor-pointer">
             مكتبة السنن المحيية
           </button>
-          <button type="button" data-open-panel="chainModal" class="px-3 py-2 rounded-xl hover:bg-emerald-50 hover:text-emeraldDeep transition cursor-pointer">
-            شجرة السلسلة الحيّة
-          </button>
           <button type="button" data-open-panel="legacyModal" class="px-3 py-2 rounded-xl hover:bg-emerald-50 hover:text-emeraldDeep transition cursor-pointer">
             الصدقة الجارية
           </button>
@@ -282,7 +279,6 @@
       <div class="flex lg:hidden items-center gap-2 pb-2.5 overflow-x-auto text-xs font-semibold text-stone-700">
         <button type="button" data-open-panel="addSunnahModal" class="px-3 py-1.5 rounded-xl bg-ivory border border-sand shrink-0 cursor-pointer">أحيي سنة</button>
         <button type="button" data-open-panel="libraryModal" class="px-3 py-1.5 rounded-xl bg-ivory border border-sand shrink-0 cursor-pointer">مكتبة السنن المحيية</button>
-        <button type="button" data-open-panel="chainModal" class="px-3 py-1.5 rounded-xl bg-ivory border border-sand shrink-0 cursor-pointer">شجرة السلسلة الحيّة</button>
         <button type="button" data-open-panel="legacyModal" class="px-3 py-1.5 rounded-xl bg-ivory border border-sand shrink-0 cursor-pointer">الصدقة الجارية</button>
       </div>
     </div>
@@ -353,10 +349,10 @@
         <div>
           <span class="font-ruqaa text-coralGlow text-xl">أحيي سُنَّة وتابع نشر سلسلة إحيائك</span>
           <h2 class="font-kufi text-2xl sm:text-3xl font-bold text-charcoal mt-1">
-            أضف سنة تريد إحياءها وكن مبتدأ سلسلتها
+            أضف سنة تريد إحياءها وكن مبتدئ سلسلتها
           </h2>
           <p class="text-sm text-stone-600 mt-1.5">
-            تُرسل السنة أولًا للإدارة لمراجعتها قبل الاعتماد فإن كانت مقبولة وليست مبتدعة ولا معروفة تعتمد ويصبح صاحبها مبتدأ السلسلة.
+            تُرسل السنة أولًا للإدارة لمراجعتها قبل الاعتماد فإن كانت مقبولة وليست مبتدعة ولا معروفة تعتمد ويصبح صاحبها مبتدئ السلسلة.
           </p>
         </div>
         <button type="button" data-close-panel="addSunnahModal" class="w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 cursor-pointer shrink-0">✕</button>
@@ -389,7 +385,7 @@
             class="w-full px-4 py-3 rounded-2xl bg-ivory border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30" />
         </div>
         <div>
-          <label for="csCreator" class="block text-xs font-bold text-stone-700 mb-1.5">اسم المحيي (مبتدأ السلسلة)</label>
+          <label for="csCreator" class="block text-xs font-bold text-stone-700 mb-1.5">اسم المحيي (مبتدئ السلسلة)</label>
           <input id="csCreator" type="text" placeholder="اختياري — يُخفى إذا اخترت الإخفاء"
             class="w-full px-4 py-3 rounded-2xl bg-ivory border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30" />
         </div>
@@ -523,14 +519,56 @@
         <button type="button" data-close-panel="legacyModal" class="w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 cursor-pointer">✕</button>
       </div>
 
-      <form id="legacyForm" class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-        <input id="legacyLovedOne" type="text" required placeholder="اسم الوالد / العزيز (رحمه الله)"
-          class="px-4 py-3 rounded-2xl bg-ivory border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30" />
-        <input id="legacySunnah" type="text" required placeholder="السنة المهداة"
-          class="px-4 py-3 rounded-2xl bg-ivory border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30" />
-        <button type="submit" class="px-6 py-3 rounded-2xl bg-emeraldDeep text-white font-semibold text-sm hover:bg-emeraldBright transition cursor-pointer">
-          إنشاء سلسلة الصدقة الجارية
-        </button>
+      <form id="legacyForm" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+        <div class="md:col-span-2">
+          <label for="lgLovedOne" class="block text-xs font-bold text-stone-700 mb-1.5">اسم من تُحيي السنة عنه</label>
+          <input id="lgLovedOne" type="text" required placeholder="مثال: والدي فلان (رحمه الله)"
+            class="w-full px-4 py-3 rounded-2xl bg-ivory border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30" />
+        </div>
+        <div class="">
+          <label for="lgTitle" class="block text-xs font-bold text-stone-700 mb-1.5">اسم السنة</label>
+          <input id="lgTitle" type="text" required placeholder="مثال: الدعاء عند رؤية الهلال أو السحور بتمرات"
+            class="w-full px-4 py-3 rounded-2xl bg-ivory border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30" />
+        </div>
+        <div class="">
+          <label for="lgSource" class="block text-xs font-bold text-stone-700 mb-1.5">المصدر ودرجة الحديث</label>
+          <input id="lgSource" type="text" required placeholder="مثال: سنن أبي داود — صحيح / حسن"
+            class="w-full px-4 py-3 rounded-2xl bg-ivory border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30" />
+        </div>
+        <div class="md:col-span-2">
+          <label for="lgHadith" class="block text-xs font-bold text-stone-700 mb-1.5">نص الدليل / الحديث</label>
+          <textarea id="lgHadith" rows="2" required placeholder="اكتب نص الحديث أو الدليل الموثّق..."
+            class="w-full px-4 py-3 rounded-2xl bg-ivory border border-sand text-sm font-amiri text-lg focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30"></textarea>
+        </div>
+        <div class="md:col-span-2">
+          <label for="lgHowTo" class="block text-xs font-bold text-stone-700 mb-1.5">كيفية العمل بها باختصار</label>
+          <input id="lgHowTo" type="text" required placeholder="اشرح كيف يطبّقها المسلم عمليًا..."
+            class="w-full px-4 py-3 rounded-2xl bg-ivory border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30" />
+        </div>
+        <div class="md:col-span-2">
+          <label for="lgCondition" class="block text-xs font-bold text-stone-700 mb-1.5">الشرط العلمي / قيد مختصر (اختياري)</label>
+          <input id="lgCondition" type="text" placeholder="مثال: عند السفر أو في موسم الثمار — للتوثيق قبل الاعتماد"
+            class="w-full px-4 py-3 rounded-2xl bg-ivory border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30" />
+        </div>
+        <div class="">
+          <label for="lgCreator" class="block text-xs font-bold text-stone-700 mb-1.5">اسم المحيي</label>
+          <input id="lgCreator" type="text" placeholder="اختياري — يُخفى إذا اخترت الإخفاء"
+            class="w-full px-4 py-3 rounded-2xl bg-ivory border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30" />
+        </div>
+        <div class="">
+          <label for="lgCountry" class="block text-xs font-bold text-stone-700 mb-1.5">الدولة</label>
+          <input id="lgCountry" type="text" required placeholder="مثال: السعودية، مصر، المغرب..."
+            class="w-full px-4 py-3 rounded-2xl bg-ivory border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-emeraldDeep/30" />
+        </div>
+        <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-4 pt-2">
+          <label class="flex items-center gap-2 text-xs text-stone-700 cursor-pointer">
+            <input id="lgHideName" type="checkbox" class="w-4 h-4 accent-emeraldDeep rounded cursor-pointer" />
+            <span>إخفاء اسمي عن العامة (الإبقاء على الأثر في السلسلة فقط)</span>
+          </label>
+          <button type="submit" class="px-7 py-3 rounded-2xl bg-gradient-to-l from-coralGlow to-goldMain text-white font-semibold text-sm shadow-md hover:opacity-95 transition cursor-pointer">
+            إرسال السنة للمراجعة الإدارية
+          </button>
+        </div>
       </form>
 
       <div id="legacyGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
@@ -1235,7 +1273,7 @@
 
       list.innerHTML = allSubmissions
         .map((s) => {
-          const creatorLabel = s.hideName ? 'محيٍ مخفي' : (s.creator || 'مبتدأ السلسلة');
+          const creatorLabel = s.hideName ? 'محيٍ مخفي' : (s.creator || 'مبتدئ السلسلة');
           const statusTag =
             s.status === 'approved'
               ? '<span class="px-3 py-1 rounded-full bg-emerald-100 text-emeraldDeep text-xs font-bold">معتمدة ومنشورة</span>'
@@ -1307,7 +1345,7 @@
             id: 'root_' + item.id,
             parentId: null,
             ownerId: item.ownerId || null,
-            name: item.hideName ? '' : (item.creator || 'مبتدأ السلسلة'),
+            name: item.hideName ? '' : (item.creator || 'مبتدئ السلسلة'),
             hideName: Boolean(item.hideName),
             country: item.country || 'غير محدد',
             isRoot: true
@@ -1497,7 +1535,7 @@
                 <span class="absolute right-3.5 top-5 w-3.5 h-3.5 rounded-full ${n.isRoot ? 'bg-coralGlow' : 'bg-emeraldBright'} ring-4 ring-white"></span>
                 <div class="rounded-2xl bg-white border border-sand p-4 flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <div class="text-xs font-bold text-emeraldDeep">${n.isRoot ? 'مبتدأ السلسلة' : `الحلقة ${i + 1}`}</div>
+                    <div class="text-xs font-bold text-emeraldDeep">${n.isRoot ? 'مبتدئ السلسلة' : `الحلقة ${i + 1}`}</div>
                     <div class="privacy-metric font-semibold text-sm text-charcoal mt-0.5">${nameLabel}</div>
                     <div class="text-xs text-stone-500">${n.country}</div>
                   </div>
@@ -1547,7 +1585,7 @@
         if (!activeModalParentId && nodes.length > 0) {
           activeModalParentId = nodes[nodes.length - 1].id;
         }
-        document.getElementById('learnerModalTitle').textContent = nodes.length === 0 ? 'انضم إلى سلسلة إحياء سنة — مبتدأ السلسلة' : 'أضف من عمل بها بعدك';
+        document.getElementById('learnerModalTitle').textContent = nodes.length === 0 ? 'انضم إلى سلسلة إحياء سنة — مبتدئ السلسلة' : 'أضف من عمل بها بعدك';
         const modal = document.getElementById('learnerModal');
         modal.classList.add('is-open');
         syncBodyScrollLock();
@@ -1564,7 +1602,7 @@
       const grid = document.getElementById('legacyGrid');
       const items = state.legacyChains || [];
       if (!items.length) {
-        grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-stone-500 bg-ivory rounded-2xl border border-sand">لم تُنشأ سلاسل صدقة جارية بعد.</div>`;
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-stone-500 bg-ivory rounded-2xl border border-sand">لا توجد سنن معتمدة محيية عن الغير بعد.</div>`;
         return;
       }
       grid.innerHTML = items
@@ -1656,7 +1694,7 @@
         id: 'n_' + Date.now(),
         parentId: resolvedParentId,
         ownerId: state.currentUser ? state.currentUser.id : null,
-        name: hideName ? '' : name || (state.currentUser ? state.currentUser.name : isRoot ? 'مبتدأ السلسلة' : 'عامل بالسنّة'),
+        name: hideName ? '' : name || (state.currentUser ? state.currentUser.name : isRoot ? 'مبتدئ السلسلة' : 'عامل بالسنّة'),
         hideName,
         country,
         isRoot
