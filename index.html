@@ -50,10 +50,11 @@
 
   </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>if (!window.supabase) document.write('<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>');</script>
 <script>
   const SUPABASE_URL = 'https://dmatttzsunzdvlzhncic.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_rotyYIIWcZUqkhyk6YcHoA_5kdBuE3w';
-  window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  window.supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 </script>
 
   <!-- Google Fonts: Reem Kufi, Amiri, Aref Ruqaa, IBM Plex Sans Arabic -->
@@ -1053,33 +1054,40 @@
 
     function copyTextReliable(text, toastMsg) {
       const done = () => showToast(toastMsg);
+      const manual = () => {
+        // إذا منع المتصفح النسخ (بعض الجوالات ومتصفحات واتساب وإنستغرام) نعرض الرابط لنسخه يدويًا
+        if (fallbackCopy(text)) { done(); return; }
+        try { window.prompt('انسخ الرابط من هنا:', text); } catch (e) { showToast(text); }
+      };
       try {
         if (navigator.clipboard && window.isSecureContext && typeof navigator.clipboard.writeText === 'function') {
-          navigator.clipboard.writeText(text).then(done).catch(() => {
-            fallbackCopy(text);
-            done();
-          });
+          navigator.clipboard.writeText(text).then(done).catch(manual);
           return;
         }
-      } catch {}
-      fallbackCopy(text);
-      done();
+      } catch (e) {}
+      manual();
     }
 
     function fallbackCopy(text) {
+      let ok = false;
       try {
         const ta = document.createElement('textarea');
         ta.value = text;
         ta.setAttribute('readonly', '');
+        ta.contentEditable = 'true';
         ta.style.position = 'fixed';
-        ta.style.top = '-9999px';
+        ta.style.top = '0';
+        ta.style.left = '0';
         ta.style.opacity = '0';
+        ta.style.fontSize = '16px';
         document.body.appendChild(ta);
         ta.focus();
         ta.select();
-        document.execCommand('copy');
+        try { ta.setSelectionRange(0, text.length); } catch (e) {}
+        ok = document.execCommand('copy') === true;
         document.body.removeChild(ta);
-      } catch {}
+      } catch (e) { ok = false; }
+      return ok;
     }
 
     window.copySunnahInvite = function (sunnahId, parentId = null) {
@@ -1135,8 +1143,8 @@
     });
 
     function openUserAuthModal(defaultTab = 'login') {
-      renderUserAuthModal();
-      switchAuthTab(defaultTab);
+      try { renderUserAuthModal(); } catch (err) { console.error('renderUserAuthModal', err); }
+      try { switchAuthTab(defaultTab); } catch (err) { console.error('switchAuthTab', err); }
       const modal = document.getElementById('userAuthModal');
       modal.classList.add('is-open');
       syncBodyScrollLock();
@@ -2107,7 +2115,18 @@ if (typeof renderAdminPanel === 'function') renderAdminPanel();
     updateGlobalCounters();
   </script>
 <!-- إصلاح أحيها: الربط بقاعدة البيانات ولوحة الإدارة -->
-<script src="./ahyeha-fix.js"></script>
+<script>
+  // تشغيل مراقبات النصوص مرة واحدة لكل إطار بدل كل تغيير، حتى لا تُثقل الصفحة وتُبطئ الأزرار على الجوالات
+  window.ahThrottle = function (fn) {
+    let queued = false;
+    return function () {
+      if (queued) return;
+      queued = true;
+      (window.requestAnimationFrame || setTimeout)(function () { queued = false; try { fn(); } catch (e) { console.error(e); } });
+    };
+  };
+</script>
+<script src="./ahyeha-fix.js?v=20261226"></script>
 <script>
 (() => {
   const OLD_TEXT = '«أحيها» منصة تفاعلية حيّة لإحياء السنن النبوية التي قلَّ العمل بها أو اندثرت، في سلسلةٍ إحياء متصلة من محييها، لتكون بابًا للأجر الجاري إن شاء الله، وميزانًا يُحفظ فيه أثر كل قلبٍ عمل بها وعلّمها غيره.';
@@ -2130,7 +2149,7 @@ if (typeof renderAdminPanel === 'function') renderAdminPanel();
     replacePhrase();
   }
 
-  new MutationObserver(replacePhrase).observe(document.body || document.documentElement, {
+  new MutationObserver(ahThrottle(replacePhrase)).observe(document.body || document.documentElement, {
     childList: true,
     subtree: true
   });
@@ -2202,7 +2221,7 @@ if (typeof renderAdminPanel === 'function') renderAdminPanel();
     cleanBadge();
   }
 
-  new MutationObserver(cleanBadge).observe(document.body || document.documentElement, {
+  new MutationObserver(ahThrottle(cleanBadge)).observe(document.body || document.documentElement, {
     childList: true,
     subtree: true
   });
@@ -2255,7 +2274,7 @@ if (typeof renderAdminPanel === 'function') renderAdminPanel();
     updateSadaqahText();
   }
 
-  new MutationObserver(updateSadaqahText).observe(document.body || document.documentElement, {
+  new MutationObserver(ahThrottle(updateSadaqahText)).observe(document.body || document.documentElement, {
     childList: true,
     subtree: true
   });
@@ -2282,7 +2301,7 @@ if (typeof renderAdminPanel === 'function') renderAdminPanel();
   };
 
   fixDate();
-  new MutationObserver(fixDate).observe(document.documentElement, { childList: true, subtree: true });
+  new MutationObserver(ahThrottle(fixDate)).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
 
