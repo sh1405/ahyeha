@@ -4,6 +4,24 @@
   const sb = window.supabaseClient;
   if (!sb || typeof state === "undefined") {
     console.error("ahyeha-fix: Supabase أو state غير متاح");
+    var msg = "تعذّر الاتصال بخادم «أحيها» من هذا الجهاز. تأكد من الإنترنت ثم حدّث الصفحة، أو افتح الموقع من متصفح Safari أو Chrome محدَّث.";
+    document.addEventListener("submit", function(e) {
+      var id = e.target && e.target.id;
+      if (/^(userLoginForm|userRegisterForm|userRecoveryForm|learnerForm|customSunnahForm|legacyForm)$/.test(id)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (typeof showToast === "function") showToast(msg);
+        else alert(msg);
+      }
+    }, true);
+    try {
+      var bar = document.createElement("div");
+      bar.setAttribute("dir", "rtl");
+      bar.style.cssText = "position:fixed;bottom:0;left:0;right:0;z-index:2147483646;pointer-events:none;background:#7f1d1d;color:#fff;padding:10px 14px;font-size:13px;text-align:center;line-height:1.6";
+      bar.textContent = msg;
+      document.body.appendChild(bar);
+    } catch (_) {
+    }
     return;
   }
   const $ = (id) => document.getElementById(id);
@@ -25,6 +43,35 @@
   function toast(m) {
     if (typeof showToast === "function") showToast(m);
   }
+  function formMsg(form, text, ok) {
+    if (!form) return toast(text);
+    let el = form.querySelector(".ah-form-msg");
+    if (!el) {
+      el = document.createElement("div");
+      el.className = "ah-form-msg";
+      form.appendChild(el);
+    }
+    el.textContent = text || "";
+    el.style.cssText = text ? "display:block;margin-top:10px;padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.6;font-weight:600;" + (ok ? "background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0" : "background:#fef2f2;color:#991b1b;border:1px solid #fecaca") : "display:none";
+    if (text) toast(text);
+  }
+  function withTimeout(p, ms) {
+    return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms || 2e4))]);
+  }
+  function busy(btn, on, label) {
+    if (!btn) return;
+    if (on) {
+      btn._txt = btn.textContent;
+      btn.disabled = true;
+      btn.style.opacity = ".7";
+      btn.textContent = label || "جارٍ التنفيذ...";
+    } else {
+      btn.disabled = false;
+      btn.style.opacity = "";
+      if (btn._txt != null) btn.textContent = btn._txt;
+    }
+  }
+  const validEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
   function arErr(error) {
     const m = error && error.message || String(error || "");
     if (/Invalid login credentials/i.test(m)) return "البريد أو كلمة المرور غير صحيحة.";
@@ -32,6 +79,12 @@
     if (/already registered|already exists/i.test(m)) return "هذا البريد مسجّل مسبقًا. استخدم «دخول».";
     if (/Password should be/i.test(m)) return "كلمة المرور قصيرة (6 أحرف على الأقل).";
     if (/row-level security/i.test(m)) return "لا توجد صلاحية لهذه العملية.";
+    if (/rate limit|too many|429/i.test(m)) return "محاولات كثيرة في وقت قصير. انتظر دقيقة ثم حاول مرة أخرى.";
+    if (/invalid.*email|email.*invalid|valid email/i.test(m)) return "البريد الإلكتروني غير صحيح. تأكد من كتابته بدون مسافات.";
+    if (/signups? not allowed|signup.*disabled/i.test(m)) return "التسجيل الجديد مغلق حاليًا.";
+    if (/weak|pwned|leaked/i.test(m)) return "كلمة المرور ضعيفة أو مكشوفة. اختر كلمة مرور أقوى.";
+    if (/timeout|انتهت المهلة/i.test(m)) return "الاتصال بطيء جدًا. تأكد من الإنترنت ثم حاول مرة أخرى.";
+    if (/fetch|network|load failed|NetworkError/i.test(m)) return "تعذّر الاتصال بالخادم. تأكد من الإنترنت ثم حاول مرة أخرى.";
     return m || "خطأ غير معروف";
   }
   const STATUS = {
@@ -501,40 +554,73 @@
   const loginForm = fresh("userLoginForm");
   loginForm && loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const email = $("ulEmail").value.trim().toLowerCase(), password = $("ulPassword").value;
+    const email = $("ulEmail").value.replace(/\s+/g, "").toLowerCase(), password = $("ulPassword").value;
+    if (!validEmail(email)) return formMsg(loginForm, "اكتب بريدك الإلكتروني بشكل صحيح.");
+    if (!password) return formMsg(loginForm, "اكتب كلمة المرور.");
     const b = loginForm.querySelector('button[type="submit"]');
-    if (b) b.disabled = true;
-    const { data, error } = await sb.auth.signInWithPassword({ email, password });
-    if (b) b.disabled = false;
-    if (error) return toast(arErr(error));
-    await refreshSession(data.session);
-    await loadAll();
-    const fn = pendingAuthAction;
-    closeUserAuthModal();
-    toast(isAdmin ? "مرحبًا بالإدارة. لوحة الإدارة في أعلى الصفحة." : "مرحبًا ".concat(state.currentUser.name, "."));
-    if (typeof fn === "function") fn();
+    formMsg(loginForm, "");
+    busy(b, true, "جارٍ الدخول...");
+    try {
+      const { data, error } = await withTimeout(sb.auth.signInWithPassword({ email, password }));
+      if (error) return formMsg(loginForm, arErr(error));
+      await refreshSession(data.session);
+      await loadAll();
+      const fn = pendingAuthAction;
+      closeUserAuthModal();
+      toast(isAdmin ? "مرحبًا بالإدارة. لوحة الإدارة في أعلى الصفحة." : "مرحبًا ".concat(state.currentUser ? state.currentUser.name : "", "."));
+      if (typeof fn === "function") fn();
+    } catch (err) {
+      console.error("login", err);
+      formMsg(loginForm, arErr(err));
+    } finally {
+      busy(b, false);
+    }
   });
   const regForm = fresh("userRegisterForm");
+  const regPass = $("urPassword");
+  if (regPass) {
+    regPass.minLength = 6;
+    regPass.placeholder = "كلمة مرور من 6 أحرف أو أكثر";
+  }
   regForm && regForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const name = $("urName").value.trim(), email = $("urEmail").value.trim().toLowerCase(), password = $("urPassword").value;
+    const name = $("urName").value.trim(), email = $("urEmail").value.replace(/\s+/g, "").toLowerCase(), password = $("urPassword").value;
     const hide = $("urHidePublic").checked;
+    if (!name) return formMsg(regForm, "اكتب اسمك أو اسمًا رمزيًا.");
+    if (!validEmail(email)) return formMsg(regForm, "اكتب بريدك الإلكتروني بشكل صحيح، مثل name@gmail.com");
+    if (password.length < 6) return formMsg(regForm, "كلمة المرور لازم تكون 6 أحرف أو أكثر.");
     const b = regForm.querySelector('button[type="submit"]');
-    if (b) b.disabled = true;
-    const { data, error } = await sb.auth.signUp({ email, password, options: { data: { name, hide_public: hide }, emailRedirectTo: location.origin + location.pathname } });
-    if (b) b.disabled = false;
-    if (error) return toast(arErr(error));
-    if (!data.session) {
-      toast("تم إنشاء الحساب. افتح رسالة التفعيل في بريدك ثم سجّل الدخول.");
-      switchAuthTab("login");
-      return;
+    formMsg(regForm, "");
+    busy(b, true, "جارٍ إنشاء الحساب...");
+    try {
+      const { data, error } = await withTimeout(sb.auth.signUp({ email, password, options: { data: { name, hide_public: hide }, emailRedirectTo: location.origin + location.pathname } }));
+      if (error) return formMsg(regForm, arErr(error));
+      if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        return formMsg(regForm, "هذا البريد مسجّل مسبقًا. استخدم «دخول» أو «نسيت كلمة المرور».");
+      }
+      if (!data.session) {
+        formMsg(regForm, "تم إنشاء الحساب. افتح رسالة التفعيل في بريدك ثم سجّل الدخول.", true);
+        setTimeout(() => {
+          try {
+            switchAuthTab("login");
+            $("ulEmail").value = email;
+          } catch (_) {
+          }
+        }, 1800);
+        return;
+      }
+      await refreshSession(data.session);
+      await loadAll();
+      const fn = pendingAuthAction;
+      closeUserAuthModal();
+      toast("تم إنشاء الحساب ومرحبًا ".concat(name, "."));
+      if (typeof fn === "function") fn();
+    } catch (err) {
+      console.error("signup", err);
+      formMsg(regForm, arErr(err));
+    } finally {
+      busy(b, false);
     }
-    await refreshSession(data.session);
-    await loadAll();
-    const fn = pendingAuthAction;
-    closeUserAuthModal();
-    toast("تم إنشاء الحساب ومرحبًا ".concat(name, "."));
-    if (typeof fn === "function") fn();
   });
   const recCode = $("recCode");
   if (recCode) {
@@ -545,8 +631,16 @@
   sendRec && sendRec.addEventListener("click", async () => {
     const email = ($("recEmail").value || "").trim().toLowerCase();
     if (!email) return toast("أدخل البريد الإلكتروني المسجل أولًا.");
-    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
-    if (error) return toast(arErr(error));
+    let error;
+    try {
+      ({ error } = await withTimeout(sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname })));
+    } catch (err) {
+      error = err;
+    }
+    if (error) {
+      $("recCodeHint").textContent = arErr(error);
+      return toast(arErr(error));
+    }
     $("recCodeHint").textContent = "أرسلنا رابط الاستعادة إلى بريدك. افتحه، وستعود لهذه الصفحة لكتابة كلمة المرور الجديدة.";
   });
   const recForm = fresh("userRecoveryForm");
@@ -554,8 +648,14 @@
     e.preventDefault();
     if (!inRecovery) return toast("افتح رابط الاستعادة المرسل إلى بريدك أولًا.");
     const pass = ($("recNewPassword").value || "").trim();
-    const { error } = await sb.auth.updateUser({ password: pass });
-    if (error) return toast(arErr(error));
+    if (pass.length < 6) return formMsg(recForm, "كلمة المرور لازم تكون 6 أحرف أو أكثر.");
+    let error;
+    try {
+      ({ error } = await withTimeout(sb.auth.updateUser({ password: pass })));
+    } catch (err) {
+      error = err;
+    }
+    if (error) return formMsg(recForm, arErr(error));
     inRecovery = false;
     toast("تم تحديث كلمة المرور.");
     closeUserAuthModal();
@@ -609,12 +709,12 @@
         const s = cloud.subs.find((x) => x.id === editingSubmissionId);
         row.history = (s && s.history || []).concat([{ at: (/* @__PURE__ */ new Date()).toISOString(), action: "العضو عدّل السنة وأعاد إرسالها", from: s && s.status, to: "pending" }]);
         row.updated_at = (/* @__PURE__ */ new Date()).toISOString();
-        ({ error } = await sb.from("ah_submissions").update(row).eq("id", editingSubmissionId));
+        ({ error } = await withTimeout(sb.from("ah_submissions").update(row).eq("id", editingSubmissionId)).catch((e2) => ({ error: e2 })));
       } else {
         row.owner_id = user.id;
         row.owner_email = user.email.toLowerCase();
         row.history = [{ at: (/* @__PURE__ */ new Date()).toISOString(), action: "أرسلها العضو", to: "pending" }];
-        ({ error } = await sb.from("ah_submissions").insert(row));
+        ({ error } = await withTimeout(sb.from("ah_submissions").insert(row)).catch((e2) => ({ error: e2 })));
       }
       if (b) b.disabled = false;
       if (error) return toast("لم تُرسل السنة: " + arErr(error));
@@ -632,20 +732,29 @@
     const name = $("lnName").value.trim();
     const hideName = $("lnHideName").checked || !!(profile && profile.hide_public);
     const country = $("lnCountry").value.trim();
-    if (!country) return;
+    if (!country) return formMsg(lnForm, "اختر الدولة أولًا.");
     const nodes = state.chains[activeModalSunnahId] || [];
     const isRoot = nodes.length === 0;
     const parentId = isRoot ? null : activeModalParentId || (state.invitedParentId && nodes.some((n) => n.id === state.invitedParentId) ? state.invitedParentId : null) || (state.invitedByRef ? (nodes.find((n) => n.ownerId === state.invitedByRef) || {}).id || nodes[nodes.length - 1].id : nodes[nodes.length - 1].id);
-    const { error } = await sb.from("ah_chain_nodes").insert({
-      sunnah_id: activeModalSunnahId,
-      parent_id: parentId,
-      owner_id: user.id,
-      is_root: isRoot,
-      name: hideName ? "" : name || state.currentUser.name,
-      hide_name: hideName,
-      country
-    });
-    if (error) return toast("تعذّر الانضمام: " + arErr(error));
+    const lb = lnForm.querySelector('button[type="submit"]');
+    busy(lb, true, "جارٍ الحفظ...");
+    formMsg(lnForm, "");
+    let error;
+    try {
+      ({ error } = await withTimeout(sb.from("ah_chain_nodes").insert({
+        sunnah_id: activeModalSunnahId,
+        parent_id: parentId,
+        owner_id: user.id,
+        is_root: isRoot,
+        name: hideName ? "" : name || state.currentUser.name,
+        hide_name: hideName,
+        country
+      })));
+    } catch (err) {
+      error = err;
+    }
+    busy(lb, false);
+    if (error) return formMsg(lnForm, "تعذّر الانضمام: " + arErr(error));
     state.selectedSunnahId = activeModalSunnahId;
     state.invitedParentId = null;
     saveState();
@@ -677,7 +786,7 @@
       if (!loved || !row.title || !row.source || !row.hadith || !row.how_to || !row.country) return toast("يرجى استكمال الحقول المطلوبة.");
       const b = lgForm.querySelector('button[type="submit"]');
       if (b) b.disabled = true;
-      const { error } = await sb.from("ah_submissions").insert(row);
+      const { error } = await withTimeout(sb.from("ah_submissions").insert(row)).catch((e2) => ({ error: e2 }));
       if (b) b.disabled = false;
       if (error) return toast("لم تُرسل السنة: " + arErr(error));
       lgForm.reset();
