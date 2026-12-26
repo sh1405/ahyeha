@@ -68,7 +68,9 @@
     });
     state.chains = chains;
     state.pendingSunan = cloud.subs.filter((s) => isAdmin || s.owner_id === (user && user.id)).map(toPending);
-    state.legacyChains = cloud.legacy.map((l) => ({ id: l.id, ownerId: l.owner_id, lovedOne: l.loved_one, sunnah: l.sunnah, count: l.count || 1 }));
+    const onBehalf = cloud.subs.filter((s) => s.status === 'approved' && Array.isArray(s.history) && s.history[0] && s.history[0].on_behalf)
+      .map((s) => ({ id: s.id, ownerId: s.owner_id, lovedOne: s.history[0].on_behalf, sunnah: s.title, count: (chains[s.id] || []).length || 1 }));
+    state.legacyChains = onBehalf.concat(cloud.legacy.map((l) => ({ id: l.id, ownerId: l.owner_id, lovedOne: l.loved_one, sunnah: l.sunnah, count: l.count || 1 })));
     state.currentUser = user ? {
       id: user.id,
       name: (profile && profile.name) || (user.user_metadata && user.user_metadata.name) || user.email.split('@')[0],
@@ -331,7 +333,7 @@
 
   function adminCard(s) {
     const st = STATUS[s.status];
-    const creator = s.hide_name ? 'محيٍ مخفي' : (s.creator || 'مبتدأ السلسلة');
+    const creator = s.hide_name ? 'محيٍ مخفي' : (s.creator || 'مبتدئ السلسلة');
     const thread = cloud.msgs.filter((m) => m.submission_id === s.id);
     const unread = thread.filter((m) => m.sender === 'member' && !m.read_by_admin).length;
     const btn = (fn, label, cls) => `<button type="button" onclick="${fn}" class="px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer ${cls}">${label}</button>`;
@@ -390,7 +392,7 @@
     if (cloud.nodes.some((n) => n.sunnah_id === s.id)) return;
     await sb.from('ah_chain_nodes').insert({
       sunnah_id: s.id, parent_id: null, owner_id: s.owner_id || null, is_root: true,
-      name: s.hide_name ? '' : (s.creator || 'مبتدأ السلسلة'), hide_name: !!s.hide_name, country: s.country || 'غير محدد'
+      name: s.hide_name ? '' : (s.creator || 'مبتدئ السلسلة'), hide_name: !!s.hide_name, country: s.country || 'غير محدد'
     });
   }
 
@@ -588,14 +590,26 @@
     await loadAll();
   });
 
-  // الصدقة الجارية
+  // إحياء سنة عن الغير: نفس حقول «أحيي سنة» وتمر بمراجعة الإدارة
   const lgForm = fresh('legacyForm');
   lgForm && lgForm.addEventListener('submit', (e) => {
     e.preventDefault();
     requireUserAccount(async () => {
-      const { error } = await sb.from('ah_legacy').insert({ owner_id: user.id, loved_one: $('legacyLovedOne').value.trim(), sunnah: $('legacySunnah').value.trim() });
-      if (error) return toast('تعذّر الحفظ: ' + arErr(error));
-      lgForm.reset(); toast('تم إنشاء سلسلة الصدقة الجارية.'); await loadAll();
+      const v = (id) => ($(id) && $(id).value || '').trim();
+      const loved = v('lgLovedOne'), name = v('lgCreator');
+      const row = {
+        title: v('lgTitle'), source: v('lgSource'), hadith: v('lgHadith'), how_to: v('lgHowTo'),
+        condition: v('lgCondition') || null, creator: name ? (name + ' عن ' + loved) : ('عن ' + loved), country: v('lgCountry'),
+        hide_name: $('lgHideName').checked, status: 'pending',
+        owner_id: user.id, owner_email: user.email.toLowerCase(),
+        history: [{ at: new Date().toISOString(), action: 'أرسلها العضو إحياءً عن ' + loved, to: 'pending', on_behalf: loved }]
+      };
+      if (!loved || !row.title || !row.source || !row.hadith || !row.how_to || !row.country) return toast('يرجى استكمال الحقول المطلوبة.');
+      const b = lgForm.querySelector('button[type="submit"]'); if (b) b.disabled = true;
+      const { error } = await sb.from('ah_submissions').insert(row);
+      if (b) b.disabled = false;
+      if (error) return toast('لم تُرسل السنة: ' + arErr(error));
+      lgForm.reset(); toast('وصلت السنة للإدارة وهي الآن قيد المراجعة.'); await loadAll();
     });
   });
 
