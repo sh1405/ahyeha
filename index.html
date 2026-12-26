@@ -205,6 +205,7 @@
   </style>
 
 
+<style>#userAuthBtn{position:relative;z-index:5}button,a,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:rgba(0,0,0,.05)}</style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -842,1325 +843,1133 @@
   </footer>
 
   <script>
-    const STORAGE_KEY = 'ahyeha_platform_v9';
-    const ADMIN_EMAIL = 'foooz1448@gmail.com';
-    const ADMIN_CODE = null; // لا رمز سري في الكود؛ الإدارة تدخل بحسابها
-    const ADMIN_NAME = 'الإدارة';
-
-    const COUNTRY_COORDS = {
-      'السعودية': { top: '53%', left: '61%' },
-      'مكة': { top: '54%', left: '60%' },
-      'مصر': { top: '50%', left: '56%' },
-      'المغرب': { top: '49%', left: '44%' },
-      'الجزائر': { top: '48%', left: '49%' },
-      'تونس': { top: '47%', left: '52%' },
-      'الإمارات': { top: '54%', left: '65%' },
-      'قطر': { top: '53%', left: '64%' },
-      'الكويت': { top: '51%', left: '63%' },
-      'الأردن': { top: '49%', left: '59%' },
-      'فلسطين': { top: '49%', left: '58%' },
-      'تركيا': { top: '42%', left: '57%' },
-      'إندونيسيا': { top: '67%', left: '78%' },
-      'ماليزيا': { top: '63%', left: '75%' },
-      'باكستان': { top: '51%', left: '70%' },
-      'بريطانيا': { top: '34%', left: '47%' },
-      'فرنسا': { top: '39%', left: '49%' },
-      'أمريكا': { top: '45%', left: '22%' },
-      'كندا': { top: '32%', left: '21%' },
-      'الولايات المتحدة': { top: '45%', left: '22%' },
-      'البحرين': { top: '53%', left: '64%' },
-      'عمان': { top: '56%', left: '66%' },
-      'عُمان': { top: '56%', left: '66%' },
-      'اليمن': { top: '59%', left: '63%' },
-      'العراق': { top: '47%', left: '62%' },
-      'سوريا': { top: '46%', left: '59%' },
-      'لبنان': { top: '47%', left: '58%' },
-      'ليبيا': { top: '50%', left: '53%' },
-      'السودان': { top: '58%', left: '57%' },
-      'موريتانيا': { top: '54%', left: '42%' },
-      'الصومال': { top: '62%', left: '63%' },
-      'إيران': { top: '47%', left: '66%' },
-      'أفغانستان': { top: '46%', left: '69%' },
-      'الهند': { top: '55%', left: '72%' },
-      'بنغلاديش': { top: '54%', left: '75%' },
-      'نيجيريا': { top: '60%', left: '50%' },
-      'السنغال': { top: '57%', left: '42%' },
-      'ألمانيا': { top: '36%', left: '51%' },
-      'إسبانيا': { top: '42%', left: '46%' },
-      'إيطاليا': { top: '41%', left: '52%' },
-      'روسيا': { top: '30%', left: '65%' },
-      'الصين': { top: '45%', left: '78%' },
-      'اليابان': { top: '44%', left: '86%' },
-      'أستراليا': { top: '78%', left: '85%' },
-      'البرازيل': { top: '68%', left: '32%' },
-      'جنوب أفريقيا': { top: '78%', left: '55%' }
-    };
-
-    const DEFAULT_SUNAN = [
-      {
-        id: 's_travel_rakatayn',
-        occasion: 'travel',
-        title: 'الصلاة ركعتين في المسجد عند الرجوع من السفر',
-        source: 'رواه البخاري حديث رقم 4418 ومسلم برقم 2767، 2769 واللفظ لمسلم',
-        grade: 'صحيح',
-        hadith: 'قال كعب بن مالك في الحديث الطويل: "وكان إذا قدم من سفر بدأ بالمسجد فركع ركعتين ثم جلس للناس"',
-        howTo: 'إذا رجعت من سفرك فابدأ بالمسجد فصلِّ ركعتين قبل أن تدخل بيتك.'
-      },
-      {
-        id: 's_shoes_order',
-        occasion: 'daily',
-        title: 'خلع الحذاء باليسار ولبسه باليمين',
-        source: 'أخرجه البخاري برقم ٥٨٥٥ و مسلم برقم ٢٠٩٧ واللفظ للبخاري',
-        grade: 'صحيح',
-        hadith: 'عن أبي هريرة رضي الله عنه أن رسول الله صلى الله عليه وسلم قال: " إذا انتعل أحدكم فليبدأ باليمين، وإذا نزع فليبدأ بالشمال، ليكن اليمنى أولهما تنعل وآخرهما تنزع"',
-        howTo: 'ابدأ بالقدم اليمنى عند اللبس، وباليسرى عند الخلع.'
-      },
-      {
-        id: 's_volunteer_other_spot',
-        occasion: 'daily',
-        title: 'التطوّع في غير موضع الفريضة',
-        source: 'رواه مسلم برقم 883',
-        grade: 'صحيح',
-        hadith: 'عن معاوية رضي الله عنه قال في حديثه إلى السائب: "لا تعد لما فعلت، إذا صليت الجمعة فلا تصلها بصلاة حتى تكلم أو تخرج، فإن رسول الله صلى الله عليه وسلم أمرنا بذلك: أن لا توصل صلاة بصلاة حتى نتكلم أو نخرج"',
-        howTo: 'افصل بين الفريضة والنافلة بالسلام ثم كلام يسير أو بالانتقال إلى موضع آخر.'
-      },
-      {
-        id: 's_rinsing_one_handful',
-        occasion: 'daily',
-        title: 'المضمضة والاستنشاق من غرفة واحدة',
-        source: 'أخرجه البخاري برقم 191 ومسلم برقم 235 واللفظ لمسلم',
-        grade: 'صحيح',
-        hadith: 'عن عبد الله بن زيد بن عاصم الأنصاري رضي الله عنه، قيل له: "توضأ لنا وضوء رسول الله صلى الله عليه وسلم، فدعا بإناء، فأكفأ منها على يديه، فغسلهما ثلاثا، ثم أدخل يده فاستخرجها، فمضمض واستنشق من كف واحدة، ففعل ذلك ثلاثا" ثم قال في نهاية الحديث الطويل: "هكذا كان وضوء رسول الله صلى الله عليه وسلم"',
-        howTo: 'خذ غرفة ماء واحدة في كفك فتمضمض من جزء منها واستنشق من الباقي في الوضوء.'
-      },
-      {
-        id: 's_first_fruit_dua',
-        occasion: 'seasonal',
-        title: 'الدعاء عند رؤية باكورة الثمر',
-        source: 'رواه مسلم برقم 1373',
-        grade: 'صحيح',
-        hadith: 'عن أبي هريرة رضي الله عنه قال: "كان الناس إذا رأوا أول الثمر جاءوا به إلى النبي صلى الله عليه وسلم، فإذا أخذه رسول الله صلى الله عليه وسلم قال: اللهم بارك لنا في ثمرنا، وبارك لنا في مدينتنا، وبارك لنا في صاعنا، وبارك لنا في مدنا، اللهم إن إبراهيم عبدك وخليلك ونبيك، وإني عبدك ونبيك، وإنه دعاك لمكة، وإني أدعوك للمدينة بمثل ما دعاك لمكة ومثله معه"، قال: ثم يدعو أصغر وليد له فيعطيه ذلك الثمر.',
-        howTo: 'إذا أُتيت بأول ثمار الموسم فادعُ بالبركة في ثمرك وبلدك، ثم ناولها أصغر من يحضرك من الصغار.'
+var __defProp = Object.defineProperty;
+var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __propIsEnum = Object.prototype.propertyIsEnumerable;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __spreadValues = (a, b) => {
+  for (var prop in b || (b = {}))
+    if (__hasOwnProp.call(b, prop))
+      __defNormalProp(a, prop, b[prop]);
+  if (__getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(b)) {
+      if (__propIsEnum.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    }
+  return a;
+};
+var _a, _b, _c;
+const STORAGE_KEY = "ahyeha_platform_v9";
+const ADMIN_EMAIL = "foooz1448@gmail.com";
+const ADMIN_CODE = null;
+const ADMIN_NAME = "الإدارة";
+const COUNTRY_COORDS = {
+  "السعودية": { top: "53%", left: "61%" },
+  "مكة": { top: "54%", left: "60%" },
+  "مصر": { top: "50%", left: "56%" },
+  "المغرب": { top: "49%", left: "44%" },
+  "الجزائر": { top: "48%", left: "49%" },
+  "تونس": { top: "47%", left: "52%" },
+  "الإمارات": { top: "54%", left: "65%" },
+  "قطر": { top: "53%", left: "64%" },
+  "الكويت": { top: "51%", left: "63%" },
+  "الأردن": { top: "49%", left: "59%" },
+  "فلسطين": { top: "49%", left: "58%" },
+  "تركيا": { top: "42%", left: "57%" },
+  "إندونيسيا": { top: "67%", left: "78%" },
+  "ماليزيا": { top: "63%", left: "75%" },
+  "باكستان": { top: "51%", left: "70%" },
+  "بريطانيا": { top: "34%", left: "47%" },
+  "فرنسا": { top: "39%", left: "49%" },
+  "أمريكا": { top: "45%", left: "22%" },
+  "كندا": { top: "32%", left: "21%" },
+  "الولايات المتحدة": { top: "45%", left: "22%" },
+  "البحرين": { top: "53%", left: "64%" },
+  "عمان": { top: "56%", left: "66%" },
+  "عُمان": { top: "56%", left: "66%" },
+  "اليمن": { top: "59%", left: "63%" },
+  "العراق": { top: "47%", left: "62%" },
+  "سوريا": { top: "46%", left: "59%" },
+  "لبنان": { top: "47%", left: "58%" },
+  "ليبيا": { top: "50%", left: "53%" },
+  "السودان": { top: "58%", left: "57%" },
+  "موريتانيا": { top: "54%", left: "42%" },
+  "الصومال": { top: "62%", left: "63%" },
+  "إيران": { top: "47%", left: "66%" },
+  "أفغانستان": { top: "46%", left: "69%" },
+  "الهند": { top: "55%", left: "72%" },
+  "بنغلاديش": { top: "54%", left: "75%" },
+  "نيجيريا": { top: "60%", left: "50%" },
+  "السنغال": { top: "57%", left: "42%" },
+  "ألمانيا": { top: "36%", left: "51%" },
+  "إسبانيا": { top: "42%", left: "46%" },
+  "إيطاليا": { top: "41%", left: "52%" },
+  "روسيا": { top: "30%", left: "65%" },
+  "الصين": { top: "45%", left: "78%" },
+  "اليابان": { top: "44%", left: "86%" },
+  "أستراليا": { top: "78%", left: "85%" },
+  "البرازيل": { top: "68%", left: "32%" },
+  "جنوب أفريقيا": { top: "78%", left: "55%" }
+};
+const DEFAULT_SUNAN = [
+  {
+    id: "s_travel_rakatayn",
+    occasion: "travel",
+    title: "الصلاة ركعتين في المسجد عند الرجوع من السفر",
+    source: "رواه البخاري حديث رقم 4418 ومسلم برقم 2767، 2769 واللفظ لمسلم",
+    grade: "صحيح",
+    hadith: 'قال كعب بن مالك في الحديث الطويل: "وكان إذا قدم من سفر بدأ بالمسجد فركع ركعتين ثم جلس للناس"',
+    howTo: "إذا رجعت من سفرك فابدأ بالمسجد فصلِّ ركعتين قبل أن تدخل بيتك."
+  },
+  {
+    id: "s_shoes_order",
+    occasion: "daily",
+    title: "خلع الحذاء باليسار ولبسه باليمين",
+    source: "أخرجه البخاري برقم ٥٨٥٥ و مسلم برقم ٢٠٩٧ واللفظ للبخاري",
+    grade: "صحيح",
+    hadith: 'عن أبي هريرة رضي الله عنه أن رسول الله صلى الله عليه وسلم قال: " إذا انتعل أحدكم فليبدأ باليمين، وإذا نزع فليبدأ بالشمال، ليكن اليمنى أولهما تنعل وآخرهما تنزع"',
+    howTo: "ابدأ بالقدم اليمنى عند اللبس، وباليسرى عند الخلع."
+  },
+  {
+    id: "s_volunteer_other_spot",
+    occasion: "daily",
+    title: "التطوّع في غير موضع الفريضة",
+    source: "رواه مسلم برقم 883",
+    grade: "صحيح",
+    hadith: 'عن معاوية رضي الله عنه قال في حديثه إلى السائب: "لا تعد لما فعلت، إذا صليت الجمعة فلا تصلها بصلاة حتى تكلم أو تخرج، فإن رسول الله صلى الله عليه وسلم أمرنا بذلك: أن لا توصل صلاة بصلاة حتى نتكلم أو نخرج"',
+    howTo: "افصل بين الفريضة والنافلة بالسلام ثم كلام يسير أو بالانتقال إلى موضع آخر."
+  },
+  {
+    id: "s_rinsing_one_handful",
+    occasion: "daily",
+    title: "المضمضة والاستنشاق من غرفة واحدة",
+    source: "أخرجه البخاري برقم 191 ومسلم برقم 235 واللفظ لمسلم",
+    grade: "صحيح",
+    hadith: 'عن عبد الله بن زيد بن عاصم الأنصاري رضي الله عنه، قيل له: "توضأ لنا وضوء رسول الله صلى الله عليه وسلم، فدعا بإناء، فأكفأ منها على يديه، فغسلهما ثلاثا، ثم أدخل يده فاستخرجها، فمضمض واستنشق من كف واحدة، ففعل ذلك ثلاثا" ثم قال في نهاية الحديث الطويل: "هكذا كان وضوء رسول الله صلى الله عليه وسلم"',
+    howTo: "خذ غرفة ماء واحدة في كفك فتمضمض من جزء منها واستنشق من الباقي في الوضوء."
+  },
+  {
+    id: "s_first_fruit_dua",
+    occasion: "seasonal",
+    title: "الدعاء عند رؤية باكورة الثمر",
+    source: "رواه مسلم برقم 1373",
+    grade: "صحيح",
+    hadith: 'عن أبي هريرة رضي الله عنه قال: "كان الناس إذا رأوا أول الثمر جاءوا به إلى النبي صلى الله عليه وسلم، فإذا أخذه رسول الله صلى الله عليه وسلم قال: اللهم بارك لنا في ثمرنا، وبارك لنا في مدينتنا، وبارك لنا في صاعنا، وبارك لنا في مدنا، اللهم إن إبراهيم عبدك وخليلك ونبيك، وإني عبدك ونبيك، وإنه دعاك لمكة، وإني أدعوك للمدينة بمثل ما دعاك لمكة ومثله معه"، قال: ثم يدعو أصغر وليد له فيعطيه ذلك الثمر.',
+    howTo: "إذا أُتيت بأول ثمار الموسم فادعُ بالبركة في ثمرك وبلدك، ثم ناولها أصغر من يحضرك من الصغار."
+  }
+];
+function initialState() {
+  return {
+    approvedSunan: [],
+    pendingSunan: [],
+    chains: {},
+    legacyChains: [],
+    users: [],
+    recoveryCodes: {},
+    messages: [],
+    sincerityMode: false,
+    nightMode: false,
+    selectedSunnahId: DEFAULT_SUNAN[0].id,
+    adminAuthenticated: false,
+    currentUser: null
+  };
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("ahyeha_platform_v8");
+    if (!raw) return initialState();
+    const parsed = JSON.parse(raw);
+    return __spreadValues(__spreadValues({}, initialState()), parsed);
+  } catch (e) {
+    return initialState();
+  }
+}
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+  }
+}
+let state = loadState();
+let activeModalParentId = null;
+let activeModalSunnahId = null;
+let pendingAuthAction = null;
+let footerClickCount = 0;
+let footerClickTimer = null;
+function syncBodyScrollLock() {
+  const anyOpen = document.querySelector(".panel-modal.is-open");
+  document.body.style.overflow = anyOpen ? "hidden" : "";
+}
+function openPanelModal(id) {
+  document.querySelectorAll(".panel-modal.is-open").forEach((m) => {
+    if (m.id !== id) m.classList.remove("is-open");
+  });
+  const modal = document.getElementById(id);
+  if (!modal) return;
+  modal.classList.add("is-open");
+  syncBodyScrollLock();
+  if (id === "libraryModal") renderSunan();
+  if (id === "chainModal") {
+    populateTreeSelector();
+    renderChainTree();
+  }
+  if (id === "legacyModal") renderLegacy();
+  if (id === "addSunnahModal") renderPendingUserBox();
+}
+function closePanelModal(id) {
+  const modal = document.getElementById(id);
+  if (!modal) return;
+  modal.classList.remove("is-open");
+  syncBodyScrollLock();
+}
+document.querySelectorAll("[data-open-panel]").forEach((btn) => {
+  btn.addEventListener("click", () => openPanelModal(btn.getAttribute("data-open-panel")));
+});
+document.querySelectorAll("[data-close-panel]").forEach((btn) => {
+  btn.addEventListener("click", () => closePanelModal(btn.getAttribute("data-close-panel")));
+});
+["addSunnahModal", "libraryModal", "chainModal", "legacyModal", "appModal"].forEach((id) => {
+  const el = document.getElementById(id);
+  el.addEventListener("click", (e) => {
+    if (e.target.id === id) closePanelModal(id);
+  });
+});
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.add("hidden"), 3400);
+}
+function getAllSunan() {
+  return [...state.approvedSunan || [], ...DEFAULT_SUNAN];
+}
+function buildCompactChainUrl(sunnahId, parentId = null) {
+  var _a2, _b2, _c2;
+  const PROD_ORIGIN = "https://ahyeaha.dr-sh.com";
+  const isWeb = location.protocol === "https:" || location.protocol === "http:";
+  const origin = isWeb && location.origin && location.origin !== "null" ? location.origin : PROD_ORIGIN;
+  const pathname = isWeb ? location.pathname || "/" : "/";
+  const base = "".concat(origin).concat(pathname);
+  const nodes = state.chains && state.chains[sunnahId] || [];
+  const anchorOwner = state.currentUser ? state.currentUser.id : ((_a2 = nodes[0]) == null ? void 0 : _a2.ownerId) || "chain";
+  const ref = encodeURIComponent(anchorOwner);
+  const targetParent = parentId || (state.currentUser ? ((_b2 = nodes.find((n) => n.ownerId === state.currentUser.id)) == null ? void 0 : _b2.id) || "" : ((_c2 = nodes[nodes.length - 1]) == null ? void 0 : _c2.id) || "");
+  const pPart = targetParent ? "&p=".concat(encodeURIComponent(targetParent)) : "";
+  return "".concat(base, "?s=").concat(encodeURIComponent(sunnahId), "&ref=").concat(ref).concat(pPart);
+}
+function copyTextReliable(text, toastMsg) {
+  const done = () => showToast(toastMsg);
+  const copyOrShow = () => {
+    try {
+      if (navigator.clipboard && window.isSecureContext && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(text).then(done).catch(() => {
+          if (fallbackCopy(text)) done();
+          else showInviteBox(text);
+        });
+        return;
       }
-    ];
-
-    function initialState() {
-      return {
-        approvedSunan: [],
-        pendingSunan: [],
-        chains: {},
-        legacyChains: [],
-        users: [],
-        recoveryCodes: {},
-        messages: [],
-        sincerityMode: false,
-        nightMode: false,
-        selectedSunnahId: DEFAULT_SUNAN[0].id,
-        adminAuthenticated: false,
-        currentUser: null
-      };
+    } catch (e) {
     }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('ahyeha_platform_v8');
-        if (!raw) return initialState();
-        const parsed = JSON.parse(raw);
-        return { ...initialState(), ...parsed };
-      } catch {
-        return initialState();
-      }
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch {}
-    }
-
-    let state = loadState();
-    let activeModalParentId = null;
-    let activeModalSunnahId = null;
-    let pendingAuthAction = null;
-    let footerClickCount = 0;
-    let footerClickTimer = null;
-
-    function syncBodyScrollLock() {
-      const anyOpen = document.querySelector('.panel-modal.is-open');
-      document.body.style.overflow = anyOpen ? 'hidden' : '';
-    }
-
-    function openPanelModal(id) {
-      document.querySelectorAll('.panel-modal.is-open').forEach((m) => {
-        if (m.id !== id) m.classList.remove('is-open');
+    if (fallbackCopy(text)) done();
+    else showInviteBox(text);
+  };
+  try {
+    if (navigator.share && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "")) {
+      navigator.share({ text }).catch((err) => {
+        if (err && err.name === "AbortError") return;
+        showInviteBox(text);
       });
-      const modal = document.getElementById(id);
-      if (!modal) return;
-      modal.classList.add('is-open');
-      syncBodyScrollLock();
-      if (id === 'libraryModal') renderSunan();
-      if (id === 'chainModal') { populateTreeSelector(); renderChainTree(); }
-      if (id === 'legacyModal') renderLegacy();
-      if (id === 'addSunnahModal') renderPendingUserBox();
+      return;
     }
-
-    function closePanelModal(id) {
-      const modal = document.getElementById(id);
-      if (!modal) return;
-      modal.classList.remove('is-open');
-      syncBodyScrollLock();
-    }
-
-    document.querySelectorAll('[data-open-panel]').forEach((btn) => {
-      btn.addEventListener('click', () => openPanelModal(btn.getAttribute('data-open-panel')));
+  } catch (e) {
+  }
+  copyOrShow();
+}
+function showInviteBox(text) {
+  let box = document.getElementById("ahInviteBox");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "ahInviteBox";
+    box.setAttribute("dir", "rtl");
+    box.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;";
+    box.innerHTML = '<div style="background:#fffdf8;border-radius:20px;max-width:420px;width:100%;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.25);font-family:inherit"><div style="font-weight:700;font-size:16px;margin-bottom:8px;color:#1f2937">رابط الدعوة</div><div style="font-size:13px;color:#57534e;margin-bottom:10px">أرسل هذا الرابط لمن تحب، أو انسخه بالضغط المطوّل عليه.</div><textarea id="ahInviteText" readonly style="width:100%;min-height:96px;font-size:16px;padding:10px;border:1px solid #e7dcc8;border-radius:12px;direction:rtl;resize:none;-webkit-user-select:text;user-select:text"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><a id="ahInviteWa" target="_blank" rel="noopener" style="flex:1;text-align:center;background:#16a34a;color:#fff;padding:10px;border-radius:12px;font-weight:600;font-size:14px;text-decoration:none">إرسال عبر واتساب</a><button id="ahInviteCopy" type="button" style="flex:1;background:#fef3c7;border:1px solid #fcd34d;color:#78350f;padding:10px;border-radius:12px;font-weight:600;font-size:14px;cursor:pointer">نسخ</button><button id="ahInviteClose" type="button" style="flex-basis:100%;background:transparent;border:0;color:#57534e;padding:8px;font-size:14px;cursor:pointer">إغلاق</button></div></div>';
+    document.body.appendChild(box);
+    box.addEventListener("click", (e) => {
+      if (e.target === box) box.style.display = "none";
     });
-
-    document.querySelectorAll('[data-close-panel]').forEach((btn) => {
-      btn.addEventListener('click', () => closePanelModal(btn.getAttribute('data-close-panel')));
+    box.querySelector("#ahInviteClose").addEventListener("click", () => {
+      box.style.display = "none";
     });
-
-    ['addSunnahModal', 'libraryModal', 'chainModal', 'legacyModal', 'appModal'].forEach((id) => {
-      const el = document.getElementById(id);
-      el.addEventListener('click', (e) => {
-        if (e.target.id === id) closePanelModal(id);
-      });
-    });
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.add('hidden'), 3400);
-    }
-
-    function getAllSunan() {
-      return [...(state.approvedSunan || []), ...DEFAULT_SUNAN];
-    }
-
-    function buildCompactChainUrl(sunnahId, parentId = null) {
-      const PROD_ORIGIN = 'https://ahyeaha.dr-sh.com';
-      const isWeb = location.protocol === 'https:' || location.protocol === 'http:';
-      const origin = (isWeb && location.origin && location.origin !== 'null') ? location.origin : PROD_ORIGIN;
-      const pathname = isWeb ? (location.pathname || '/') : '/';
-      const base = `${origin}${pathname}`;
-      const nodes = (state.chains && state.chains[sunnahId]) || [];
-      const anchorOwner = state.currentUser ? state.currentUser.id : (nodes[0]?.ownerId || 'chain');
-      const ref = encodeURIComponent(anchorOwner);
-      const targetParent = parentId || (state.currentUser ? (nodes.find(n => n.ownerId === state.currentUser.id)?.id || '') : (nodes[nodes.length - 1]?.id || ''));
-      const pPart = targetParent ? `&p=${encodeURIComponent(targetParent)}` : '';
-      return `${base}?s=${encodeURIComponent(sunnahId)}&ref=${ref}${pPart}`;
-    }
-
-    function copyTextReliable(text, toastMsg) {
-      const done = () => showToast(toastMsg);
-      const copyOrShow = () => {
+    box.querySelector("#ahInviteCopy").addEventListener("click", () => {
+      const t = box.querySelector("#ahInviteText");
+      const val = t.value;
+      const ok = () => showToast("تم نسخ رابط الدعوة");
+      const sel = () => {
+        t.focus();
+        t.select();
         try {
-          if (navigator.clipboard && window.isSecureContext && typeof navigator.clipboard.writeText === 'function') {
-            navigator.clipboard.writeText(text).then(done).catch(() => { if (fallbackCopy(text)) done(); else showInviteBox(text); });
-            return;
-          }
-        } catch (e) {}
-        if (fallbackCopy(text)) done(); else showInviteBox(text);
+          t.setSelectionRange(0, val.length);
+        } catch (e) {
+        }
+        return document.execCommand && document.execCommand("copy");
       };
-      // في الجوالات: نفتح قائمة المشاركة (واتساب، رسائل...) وهي تعمل حتى لو منع المتصفح النسخ
       try {
-        if (navigator.share && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '')) {
-          navigator.share({ text: text }).catch((err) => {
-            if (err && err.name === 'AbortError') return; // المستخدم أغلق القائمة بنفسه
-            showInviteBox(text);
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(val).then(ok).catch(() => {
+            if (sel()) ok();
+            else showToast("اضغط على الرابط ضغطة مطوّلة ثم اختر نسخ");
           });
           return;
         }
-      } catch (e) {}
-      copyOrShow();
-    }
-
-    // نافذة داخل الصفحة تعرض رابط الدعوة مع زر نسخ وزر واتساب، بدل نوافذ المتصفح التي تمنعها بعض التطبيقات
-    function showInviteBox(text) {
-      let box = document.getElementById('ahInviteBox');
-      if (!box) {
-        box = document.createElement('div');
-        box.id = 'ahInviteBox';
-        box.setAttribute('dir', 'rtl');
-        box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;';
-        box.innerHTML = '<div style="background:#fffdf8;border-radius:20px;max-width:420px;width:100%;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.25);font-family:inherit">'
-          + '<div style="font-weight:700;font-size:16px;margin-bottom:8px;color:#1f2937">رابط الدعوة</div>'
-          + '<div style="font-size:13px;color:#57534e;margin-bottom:10px">أرسل هذا الرابط لمن تحب، أو انسخه بالضغط المطوّل عليه.</div>'
-          + '<textarea id="ahInviteText" readonly style="width:100%;min-height:96px;font-size:16px;padding:10px;border:1px solid #e7dcc8;border-radius:12px;direction:rtl;resize:none;-webkit-user-select:text;user-select:text"></textarea>'
-          + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'
-          + '<a id="ahInviteWa" target="_blank" rel="noopener" style="flex:1;text-align:center;background:#16a34a;color:#fff;padding:10px;border-radius:12px;font-weight:600;font-size:14px;text-decoration:none">إرسال عبر واتساب</a>'
-          + '<button id="ahInviteCopy" type="button" style="flex:1;background:#fef3c7;border:1px solid #fcd34d;color:#78350f;padding:10px;border-radius:12px;font-weight:600;font-size:14px;cursor:pointer">نسخ</button>'
-          + '<button id="ahInviteClose" type="button" style="flex-basis:100%;background:transparent;border:0;color:#57534e;padding:8px;font-size:14px;cursor:pointer">إغلاق</button>'
-          + '</div></div>';
-        document.body.appendChild(box);
-        box.addEventListener('click', (e) => { if (e.target === box) box.style.display = 'none'; });
-        box.querySelector('#ahInviteClose').addEventListener('click', () => { box.style.display = 'none'; });
-        box.querySelector('#ahInviteCopy').addEventListener('click', () => {
-          const t = box.querySelector('#ahInviteText');
-          const val = t.value;
-          const ok = () => showToast('تم نسخ رابط الدعوة');
-          const sel = () => { t.focus(); t.select(); try { t.setSelectionRange(0, val.length); } catch (e) {} return document.execCommand && document.execCommand('copy'); };
-          try {
-            if (navigator.clipboard && window.isSecureContext) {
-              navigator.clipboard.writeText(val).then(ok).catch(() => { if (sel()) ok(); else showToast('اضغط على الرابط ضغطة مطوّلة ثم اختر نسخ'); });
-              return;
-            }
-          } catch (e) {}
-          if (sel()) ok(); else showToast('اضغط على الرابط ضغطة مطوّلة ثم اختر نسخ');
-        });
+      } catch (e) {
       }
-      box.querySelector('#ahInviteText').value = text;
-      box.querySelector('#ahInviteWa').href = 'https://wa.me/?text=' + encodeURIComponent(text);
-      box.style.display = 'flex';
-    }
-
-    function fallbackCopy(text) {
-      let ok = false;
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.contentEditable = 'true';
-        ta.style.position = 'fixed';
-        ta.style.top = '0';
-        ta.style.left = '0';
-        ta.style.opacity = '0';
-        ta.style.fontSize = '16px';
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        try { ta.setSelectionRange(0, text.length); } catch (e) {}
-        ok = document.execCommand('copy') === true;
-        document.body.removeChild(ta);
-      } catch (e) { ok = false; }
-      return ok;
-    }
-
-    window.copySunnahInvite = function (sunnahId, parentId = null) {
-      const all = getAllSunan();
-      const sunnah = all.find((s) => s.id === sunnahId) || all[0] || DEFAULT_SUNAN[0];
-      const url = buildCompactChainUrl(sunnah.id, parentId);
-      const shareText = `سلسلة إحياء سنّة: ${sunnah.title}\n${url}`;
-      copyTextReliable(shareText, 'تم نسخ رابط الدعوة: ' + url);
-    };
-
-    function pushMessage({ to, subject, body, sunnahId = null, from = ADMIN_NAME }) {
-      state.messages = state.messages || [];
-      state.messages.unshift({
-        id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        to: (to || 'all').toLowerCase(),
-        from,
-        subject,
-        body,
-        sunnahId,
-        read: false,
-        replies: [],
-        createdAt: new Date().toISOString()
-      });
-      saveState();
-      renderUserAuthModal();
-      renderAdminPanel();
-    }
-
-    function requireUserAccount(actionCallback) {
-      if (state.currentUser) {
-        actionCallback();
-        return;
-      }
-      pendingAuthAction = actionCallback;
-      openUserAuthModal('login');
-      showToast('سجّل دخولك في «حساب أحيها» لحفظ وربط سلسلة السنة بحسابك.');
-    }
-
-    function switchAuthTab(tab) {
-      document.querySelectorAll('.auth-tab-btn').forEach((btn) => {
-        const active = btn.getAttribute('data-auth-tab') === tab;
-        btn.className = active
-          ? 'auth-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emeraldDeep text-white cursor-pointer'
-          : 'auth-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-ivory border border-sand text-stone-700 cursor-pointer';
-      });
-      document.getElementById('userLoginForm').classList.toggle('hidden', tab !== 'login');
-      document.getElementById('userRegisterForm').classList.toggle('hidden', tab !== 'register');
-      document.getElementById('userRecoveryBox').classList.toggle('hidden', tab !== 'recovery');
-    }
-
-    document.querySelectorAll('.auth-tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => switchAuthTab(btn.getAttribute('data-auth-tab')));
+      if (sel()) ok();
+      else showToast("اضغط على الرابط ضغطة مطوّلة ثم اختر نسخ");
     });
-
-    function openUserAuthModal(defaultTab = 'login') {
-      try { renderUserAuthModal(); } catch (err) { console.error('renderUserAuthModal', err); }
-      try { switchAuthTab(defaultTab); } catch (err) { console.error('switchAuthTab', err); }
-      const modal = document.getElementById('userAuthModal');
-      modal.classList.add('is-open');
-      syncBodyScrollLock();
+  }
+  box.querySelector("#ahInviteText").value = text;
+  box.querySelector("#ahInviteWa").href = "https://wa.me/?text=" + encodeURIComponent(text);
+  box.style.display = "flex";
+}
+function fallbackCopy(text) {
+  let ok = false;
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.contentEditable = "true";
+    ta.style.position = "fixed";
+    ta.style.top = "0";
+    ta.style.left = "0";
+    ta.style.opacity = "0";
+    ta.style.fontSize = "16px";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      ta.setSelectionRange(0, text.length);
+    } catch (e) {
     }
-
-    function closeUserAuthModal() {
-      const modal = document.getElementById('userAuthModal');
-      modal.classList.remove('is-open');
-      syncBodyScrollLock();
-      pendingAuthAction = null;
+    ok = document.execCommand("copy") === true;
+    document.body.removeChild(ta);
+  } catch (e) {
+    ok = false;
+  }
+  return ok;
+}
+window.copySunnahInvite = function(sunnahId, parentId = null) {
+  const all = getAllSunan();
+  const sunnah = all.find((s) => s.id === sunnahId) || all[0] || DEFAULT_SUNAN[0];
+  const url = buildCompactChainUrl(sunnah.id, parentId);
+  const shareText = "سلسلة إحياء سنّة: ".concat(sunnah.title, "\n").concat(url);
+  copyTextReliable(shareText, "تم نسخ رابط الدعوة: " + url);
+};
+function pushMessage({ to, subject, body, sunnahId = null, from = ADMIN_NAME }) {
+  state.messages = state.messages || [];
+  state.messages.unshift({
+    id: "msg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    to: (to || "all").toLowerCase(),
+    from,
+    subject,
+    body,
+    sunnahId,
+    read: false,
+    replies: [],
+    createdAt: (/* @__PURE__ */ new Date()).toISOString()
+  });
+  saveState();
+  renderUserAuthModal();
+  renderAdminPanel();
+}
+function requireUserAccount(actionCallback) {
+  if (state.currentUser) {
+    actionCallback();
+    return;
+  }
+  pendingAuthAction = actionCallback;
+  openUserAuthModal("login");
+  showToast("سجّل دخولك في «حساب أحيها» لحفظ وربط سلسلة السنة بحسابك.");
+}
+function switchAuthTab(tab) {
+  document.querySelectorAll(".auth-tab-btn").forEach((btn) => {
+    const active = btn.getAttribute("data-auth-tab") === tab;
+    btn.className = active ? "auth-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emeraldDeep text-white cursor-pointer" : "auth-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-ivory border border-sand text-stone-700 cursor-pointer";
+  });
+  document.getElementById("userLoginForm").classList.toggle("hidden", tab !== "login");
+  document.getElementById("userRegisterForm").classList.toggle("hidden", tab !== "register");
+  document.getElementById("userRecoveryBox").classList.toggle("hidden", tab !== "recovery");
+}
+document.querySelectorAll(".auth-tab-btn").forEach((btn) => {
+  btn.addEventListener("click", () => switchAuthTab(btn.getAttribute("data-auth-tab")));
+});
+function openUserAuthModal(defaultTab = "login") {
+  try {
+    renderUserAuthModal();
+  } catch (err) {
+    console.error("renderUserAuthModal", err);
+  }
+  try {
+    switchAuthTab(defaultTab);
+  } catch (err) {
+    console.error("switchAuthTab", err);
+  }
+  const modal = document.getElementById("userAuthModal");
+  modal.classList.add("is-open");
+  syncBodyScrollLock();
+}
+function closeUserAuthModal() {
+  const modal = document.getElementById("userAuthModal");
+  modal.classList.remove("is-open");
+  syncBodyScrollLock();
+  pendingAuthAction = null;
+}
+function renderUserAuthModal() {
+  const loggedOut = document.getElementById("userLoggedOutView");
+  const loggedIn = document.getElementById("userLoggedInView");
+  const banner = document.getElementById("currentUserBanner");
+  const authLabel = document.getElementById("userAuthLabel");
+  const badge = document.getElementById("userInboxBadge");
+  const myMessages = (state.messages || []).filter(
+    (m) => state.currentUser && (m.to === "all" || m.to === state.currentUser.email.toLowerCase())
+  );
+  const unreadCount = myMessages.filter((m) => !m.read).length;
+  if (badge) {
+    badge.textContent = String(unreadCount);
+    badge.classList.toggle("hidden", unreadCount === 0);
+  }
+  if (!state.currentUser) {
+    loggedOut.classList.remove("hidden");
+    loggedIn.classList.add("hidden");
+    banner.classList.add("hidden");
+    authLabel.textContent = "دخول";
+    return;
+  }
+  loggedOut.classList.add("hidden");
+  loggedIn.classList.remove("hidden");
+  authLabel.textContent = state.currentUser.name;
+  banner.textContent = "الحساب النشط: ".concat(state.currentUser.name);
+  banner.classList.remove("hidden");
+  document.getElementById("uaProfileName").textContent = state.currentUser.name;
+  document.getElementById("uaProfileEmail").textContent = state.currentUser.email;
+  const userChains = [];
+  Object.entries(state.chains || {}).forEach(([sunnahId, nodes]) => {
+    const mine = (nodes || []).filter((n) => n.ownerId === state.currentUser.id);
+    if (mine.length) {
+      const sunnah = getAllSunan().find((s) => s.id === sunnahId);
+      userChains.push({ title: sunnah ? sunnah.title : sunnahId, count: mine.length });
     }
-
-    function renderUserAuthModal() {
-      const loggedOut = document.getElementById('userLoggedOutView');
-      const loggedIn = document.getElementById('userLoggedInView');
-      const banner = document.getElementById('currentUserBanner');
-      const authLabel = document.getElementById('userAuthLabel');
-      const badge = document.getElementById('userInboxBadge');
-
-      const myMessages = (state.messages || []).filter((m) =>
-        state.currentUser && (m.to === 'all' || m.to === state.currentUser.email.toLowerCase())
-      );
-      const unreadCount = myMessages.filter((m) => !m.read).length;
-      if (badge) {
-        badge.textContent = String(unreadCount);
-        badge.classList.toggle('hidden', unreadCount === 0);
-      }
-
-      if (!state.currentUser) {
-        loggedOut.classList.remove('hidden');
-        loggedIn.classList.add('hidden');
-        banner.classList.add('hidden');
-        authLabel.textContent = 'دخول';
-        return;
-      }
-
-      loggedOut.classList.add('hidden');
-      loggedIn.classList.remove('hidden');
-      authLabel.textContent = state.currentUser.name;
-      banner.textContent = `الحساب النشط: ${state.currentUser.name}`;
-      banner.classList.remove('hidden');
-
-      document.getElementById('uaProfileName').textContent = state.currentUser.name;
-      document.getElementById('uaProfileEmail').textContent = state.currentUser.email;
-
-      const userChains = [];
-      Object.entries(state.chains || {}).forEach(([sunnahId, nodes]) => {
-        const mine = (nodes || []).filter((n) => n.ownerId === state.currentUser.id);
-        if (mine.length) {
-          const sunnah = getAllSunan().find((s) => s.id === sunnahId);
-          userChains.push({ title: sunnah ? sunnah.title : sunnahId, count: mine.length });
-        }
-      });
-
-      const listEl = document.getElementById('userChainsList');
-      listEl.innerHTML = userChains.length
-        ? userChains
-            .map((c) => `<div class="flex items-center justify-between rounded-xl bg-ivory border border-sand px-3.5 py-2.5"><span class="font-semibold text-charcoal">${c.title}</span><span class="text-emeraldDeep font-bold">${c.count} حلقة</span></div>`)
-            .join('')
-        : `<div class="text-stone-500 bg-ivory rounded-xl border border-sand p-3">لم تُسجّل أي سلسلة بحسابك بعد.</div>`;
-
-      const msgEl = document.getElementById('userMessagesList');
-      if (!myMessages.length) {
-        msgEl.innerHTML = `<div class="text-stone-500 bg-ivory rounded-xl border border-sand p-3">لا توجد رسائل أو طلبات تعديل حاليًا.</div>`;
-      } else {
-        msgEl.innerHTML = myMessages
-          .map((m) => `
-            <div class="rounded-xl bg-ivory border border-sand p-3 space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-charcoal">${m.subject}</span>
-                <span class="text-[10px] text-emeraldDeep font-semibold">${m.from}</span>
-              </div>
-              <div class="text-stone-600">${m.body}</div>
-              ${(m.replies || []).map((r) => `<div class="text-[11px] text-emeraldDeep pr-2 border-r-2 border-emeraldDeep/40">ردك: ${r.text}</div>`).join('')}
-              <div class="flex items-center gap-2 pt-1">
-                <button type="button" onclick="replyToAdminMessage('${m.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-sand text-[11px] font-semibold cursor-pointer">رد / طلب تعديل</button>
-              </div>
-            </div>
-          `)
-          .join('');
-      }
-    }
-
-    window.replyToAdminMessage = function (msgId) {
-      const text = prompt('اكتب ردك أو طلب التعديل للإدارة:');
-      if (!text || !text.trim()) return;
-      const msg = (state.messages || []).find((m) => m.id === msgId);
-      if (!msg) return;
-      msg.replies = msg.replies || [];
-      msg.replies.push({
-        by: state.currentUser ? state.currentUser.email : 'مستخدم',
-        text: text.trim(),
-        at: new Date().toISOString()
-      });
-      saveState();
-      renderUserAuthModal();
-      renderAdminPanel();
-      showToast('تم إرسال ردك إلى الإدارة.');
-    };
-
-    function openAdminGateModal() {
-      renderAdminPanel();
-      const modal = document.getElementById('adminGateModal');
-      modal.classList.add('is-open');
-      syncBodyScrollLock();
-    }
-
-    function closeAdminGateModal() {
-      const modal = document.getElementById('adminGateModal');
-      modal.classList.remove('is-open');
-      syncBodyScrollLock();
-    }
-
-    function renderAdminPanel() {
-      const loginBox = document.getElementById('adminLoginBox');
-      const dashboard = document.getElementById('adminDashboard');
-      const logoutBtn = document.getElementById('adminLogoutBtn');
-
-      if (!state.adminAuthenticated) {
-        loginBox.classList.remove('hidden');
-        dashboard.classList.add('hidden');
-        logoutBtn.classList.add('hidden');
-        return;
-      }
-
-      loginBox.classList.add('hidden');
-      dashboard.classList.remove('hidden');
-      logoutBtn.classList.remove('hidden');
-
-      const pending = (state.pendingSunan || []).filter((s) => s.status === 'pending');
-      const rejected = (state.pendingSunan || []).filter((s) => s.status === 'rejected');
-      const approvedCount = (state.approvedSunan || []).length;
-
-      document.getElementById('adminPendingCount').textContent = pending.length;
-      document.getElementById('adminApprovedCount').textContent = approvedCount;
-      document.getElementById('adminRejectedCount').textContent = rejected.length;
-
-      const threadEl = document.getElementById('adminInboxThread');
-      const msgs = state.messages || [];
-      threadEl.innerHTML = msgs.length
-        ? msgs.slice(0, 6).map((m) => `
-            <div class="rounded-2xl bg-white border border-sand p-3 text-xs space-y-1">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-charcoal">${m.subject}</span>
-                <span class="text-stone-500">إلى: ${m.to}</span>
-              </div>
-              <div class="text-stone-600">${m.body}</div>
-              ${(m.replies || []).map((r) => `<div class="text-emeraldDeep font-semibold">↳ رد (${r.by}): ${r.text}</div>`).join('')}
-            </div>
-          `).join('')
-        : `<div class="text-xs text-stone-500">لا توجد رسائل مسجلة بعد.</div>`;
-
-      const list = document.getElementById('adminSubmissionsList');
-      const allSubmissions = state.pendingSunan || [];
-      if (!allSubmissions.length) {
-        list.innerHTML = `<div class="text-center py-8 text-sm text-stone-500 bg-ivory rounded-2xl border border-sand">لا توجد سنن مرسلة للمراجعة حاليًا.</div>`;
-        return;
-      }
-
-      list.innerHTML = allSubmissions
-        .map((s) => {
-          const creatorLabel = s.hideName ? 'محيٍ مخفي' : (s.creator || 'مبتدئ السلسلة');
-          const statusTag =
-            s.status === 'approved'
-              ? '<span class="px-3 py-1 rounded-full bg-emerald-100 text-emeraldDeep text-xs font-bold">معتمدة ومنشورة</span>'
-              : s.status === 'rejected'
-              ? '<span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold">مرفوضة</span>'
-              : '<span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">قيد المراجعة</span>';
-
-          return `
-            <div class="rounded-3xl bg-ivory border border-sand p-5 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h4 class="font-kufi text-lg font-bold text-charcoal">${s.title}</h4>
-                  <div class="text-xs text-stone-500">${s.source} • المحيي: ${creatorLabel} • ${s.country}</div>
-                </div>
-                ${statusTag}
-              </div>
-              <p class="font-amiri text-base text-emeraldDeep bg-white rounded-2xl p-3 border border-sand">${s.hadith}</p>
-              <p class="text-xs text-stone-600"><strong>كيفية العمل:</strong> ${s.howTo}</p>
-              ${s.rejectionReason ? `<p class="text-xs text-rose-700"><strong>سبب الرفض:</strong> ${s.rejectionReason}</p>` : ''}
-              <div class="flex flex-wrap items-center gap-2 pt-2">
-                ${s.status !== 'approved' ? `<button onclick="approveSubmission('${s.id}')" class="px-4 py-2 rounded-xl bg-emeraldDeep text-white text-xs font-semibold hover:bg-emeraldBright cursor-pointer">اعتماد ونشر السنة</button>` : ''}
-                ${s.status !== 'rejected' ? `<input id="rejectReason_${s.id}" type="text" placeholder="سبب الرفض أو طلب التعديل (اختياري)" class="px-3 py-2 rounded-xl bg-white border border-sand text-xs flex-1 min-w-[180px]" /><button onclick="rejectSubmission('${s.id}')" class="px-4 py-2 rounded-xl bg-amber-100 text-amber-900 text-xs font-semibold hover:bg-amber-200 cursor-pointer">رفض</button>` : ''}
-                <button onclick="requestEditForSubmission('${s.id}')" class="px-4 py-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 text-xs font-semibold hover:bg-sky-100 cursor-pointer">طلب تعديل</button>
-                <button onclick="deleteSubmission('${s.id}')" class="px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-100 cursor-pointer">حذف</button>
-              </div>
-            </div>
-          `;
-        })
-        .join('');
-    }
-
-    window.requestEditForSubmission = function (id) {
-      const item = (state.pendingSunan || []).find((s) => s.id === id);
-      if (!item) return;
-      const reasonInput = document.getElementById('rejectReason_' + id);
-      const note = (reasonInput && reasonInput.value.trim()) || prompt('اكتب ملاحظة طلب التعديل للعضو:');
-      if (!note) return;
-      pushMessage({
-        to: item.ownerEmail || 'all',
-        subject: `طلب تعديل على سنة: ${item.title}`,
-        body: note,
-        sunnahId: item.id
-      });
-      showToast('تم إرسال طلب التعديل إلى صندوق العضو.');
-    };
-
-    window.approveSubmission = function (id) {
-      const idx = (state.pendingSunan || []).findIndex((s) => s.id === id);
-      if (idx === -1) return;
-      const item = state.pendingSunan[idx];
-      item.status = 'approved';
-
-      const exists = (state.approvedSunan || []).some((s) => s.id === item.id);
-      if (!exists) {
-        state.approvedSunan.unshift({
-          id: item.id,
-          title: item.title,
-          source: item.source,
-          grade: 'معتمدة إداريًا',
-          hadith: item.hadith,
-          howTo: item.howTo,
-          isCustom: true
-        });
-      }
-
-      if (!state.chains[item.id] || state.chains[item.id].length === 0) {
-        state.chains[item.id] = [
-          {
-            id: 'root_' + item.id,
-            parentId: null,
-            ownerId: item.ownerId || null,
-            name: item.hideName ? '' : (item.creator || 'مبتدئ السلسلة'),
-            hideName: Boolean(item.hideName),
-            country: item.country || 'غير محدد',
-            isRoot: true
-          }
-        ];
-      }
-
-      pushMessage({
-        to: item.ownerEmail || 'all',
-        subject: `تم اعتماد السنة: ${item.title}`,
-        body: 'تم اعتماد سنتك ونشرها في مكتبة السنن المحيية.',
-        sunnahId: item.id
-      });
-
-      state.selectedSunnahId = item.id;
-      saveState();
-      populateTreeSelector();
-      renderSunan();
-      renderChainTree();
-      renderPendingUserBox();
-      renderAdminPanel();
-      updateGlobalCounters();
-      showToast('تم اعتماد السنة ونشرها في المكتبة.');
-    };
-
-    window.rejectSubmission = function (id) {
-      const idx = (state.pendingSunan || []).findIndex((s) => s.id === id);
-      if (idx === -1) return;
-      const reasonInput = document.getElementById('rejectReason_' + id);
-      const reason = reasonInput ? reasonInput.value.trim() : '';
-      state.pendingSunan[idx].status = 'rejected';
-      state.pendingSunan[idx].rejectionReason = reason;
-      pushMessage({
-        to: state.pendingSunan[idx].ownerEmail || 'all',
-        subject: `ملاحظة حول السنة: ${state.pendingSunan[idx].title}`,
-        body: reason || 'لم يتم اعتماد السنة في هذه المرحلة.',
-        sunnahId: id
-      });
-      saveState();
-      renderPendingUserBox();
-      renderAdminPanel();
-      updateGlobalCounters();
-      showToast('تم رفض السنة.');
-    };
-
-    window.deleteSubmission = function (id) {
-      state.pendingSunan = (state.pendingSunan || []).filter((s) => s.id !== id);
-      state.approvedSunan = (state.approvedSunan || []).filter((s) => s.id !== id);
-      delete state.chains[id];
-      saveState();
-      populateTreeSelector();
-      renderSunan();
-      renderChainTree();
-      renderPendingUserBox();
-      renderAdminPanel();
-      updateGlobalCounters();
-      showToast('تم الحذف.');
-    };
-
-    document.getElementById('adminSendMsgBtn')?.addEventListener('click', () => {
-      const to = (document.getElementById('adminMsgTargetEmail')?.value || '').trim() || 'all';
-      const subject = (document.getElementById('adminMsgSubject')?.value || '').trim() || 'رسالة من الإدارة';
-      const body = (document.getElementById('adminMsgBody')?.value || '').trim();
-      if (!body) return showToast('اكتب نص الرسالة أولًا.');
-      pushMessage({ to, subject, body });
-      document.getElementById('adminMsgSubject').value = '';
-      document.getElementById('adminMsgBody').value = '';
-      showToast('تم إرسال الإشعار.');
+  });
+  const listEl = document.getElementById("userChainsList");
+  listEl.innerHTML = userChains.length ? userChains.map((c) => '<div class="flex items-center justify-between rounded-xl bg-ivory border border-sand px-3.5 py-2.5"><span class="font-semibold text-charcoal">'.concat(c.title, '</span><span class="text-emeraldDeep font-bold">').concat(c.count, " حلقة</span></div>")).join("") : '<div class="text-stone-500 bg-ivory rounded-xl border border-sand p-3">لم تُسجّل أي سلسلة بحسابك بعد.</div>';
+  const msgEl = document.getElementById("userMessagesList");
+  if (!myMessages.length) {
+    msgEl.innerHTML = '<div class="text-stone-500 bg-ivory rounded-xl border border-sand p-3">لا توجد رسائل أو طلبات تعديل حاليًا.</div>';
+  } else {
+    msgEl.innerHTML = myMessages.map((m) => '\n            <div class="rounded-xl bg-ivory border border-sand p-3 space-y-1.5">\n              <div class="flex items-center justify-between gap-2">\n                <span class="font-bold text-charcoal">'.concat(m.subject, '</span>\n                <span class="text-[10px] text-emeraldDeep font-semibold">').concat(m.from, '</span>\n              </div>\n              <div class="text-stone-600">').concat(m.body, "</div>\n              ").concat((m.replies || []).map((r) => '<div class="text-[11px] text-emeraldDeep pr-2 border-r-2 border-emeraldDeep/40">ردك: '.concat(r.text, "</div>")).join(""), '\n              <div class="flex items-center gap-2 pt-1">\n                <button type="button" onclick="replyToAdminMessage(\'').concat(m.id, '\')" class="px-2.5 py-1 rounded-lg bg-white border border-sand text-[11px] font-semibold cursor-pointer">رد / طلب تعديل</button>\n              </div>\n            </div>\n          ')).join("");
+  }
+}
+window.replyToAdminMessage = function(msgId) {
+  const text = prompt("اكتب ردك أو طلب التعديل للإدارة:");
+  if (!text || !text.trim()) return;
+  const msg = (state.messages || []).find((m) => m.id === msgId);
+  if (!msg) return;
+  msg.replies = msg.replies || [];
+  msg.replies.push({
+    by: state.currentUser ? state.currentUser.email : "مستخدم",
+    text: text.trim(),
+    at: (/* @__PURE__ */ new Date()).toISOString()
+  });
+  saveState();
+  renderUserAuthModal();
+  renderAdminPanel();
+  showToast("تم إرسال ردك إلى الإدارة.");
+};
+function openAdminGateModal() {
+  renderAdminPanel();
+  const modal = document.getElementById("adminGateModal");
+  modal.classList.add("is-open");
+  syncBodyScrollLock();
+}
+function closeAdminGateModal() {
+  const modal = document.getElementById("adminGateModal");
+  modal.classList.remove("is-open");
+  syncBodyScrollLock();
+}
+function renderAdminPanel() {
+  const loginBox = document.getElementById("adminLoginBox");
+  const dashboard = document.getElementById("adminDashboard");
+  const logoutBtn = document.getElementById("adminLogoutBtn");
+  if (!state.adminAuthenticated) {
+    loginBox.classList.remove("hidden");
+    dashboard.classList.add("hidden");
+    logoutBtn.classList.add("hidden");
+    return;
+  }
+  loginBox.classList.add("hidden");
+  dashboard.classList.remove("hidden");
+  logoutBtn.classList.remove("hidden");
+  const pending = (state.pendingSunan || []).filter((s) => s.status === "pending");
+  const rejected = (state.pendingSunan || []).filter((s) => s.status === "rejected");
+  const approvedCount = (state.approvedSunan || []).length;
+  document.getElementById("adminPendingCount").textContent = pending.length;
+  document.getElementById("adminApprovedCount").textContent = approvedCount;
+  document.getElementById("adminRejectedCount").textContent = rejected.length;
+  const threadEl = document.getElementById("adminInboxThread");
+  const msgs = state.messages || [];
+  threadEl.innerHTML = msgs.length ? msgs.slice(0, 6).map((m) => '\n            <div class="rounded-2xl bg-white border border-sand p-3 text-xs space-y-1">\n              <div class="flex items-center justify-between">\n                <span class="font-bold text-charcoal">'.concat(m.subject, '</span>\n                <span class="text-stone-500">إلى: ').concat(m.to, '</span>\n              </div>\n              <div class="text-stone-600">').concat(m.body, "</div>\n              ").concat((m.replies || []).map((r) => '<div class="text-emeraldDeep font-semibold">↳ رد ('.concat(r.by, "): ").concat(r.text, "</div>")).join(""), "\n            </div>\n          ")).join("") : '<div class="text-xs text-stone-500">لا توجد رسائل مسجلة بعد.</div>';
+  const list = document.getElementById("adminSubmissionsList");
+  const allSubmissions = state.pendingSunan || [];
+  if (!allSubmissions.length) {
+    list.innerHTML = '<div class="text-center py-8 text-sm text-stone-500 bg-ivory rounded-2xl border border-sand">لا توجد سنن مرسلة للمراجعة حاليًا.</div>';
+    return;
+  }
+  list.innerHTML = allSubmissions.map((s) => {
+    const creatorLabel = s.hideName ? "محيٍ مخفي" : s.creator || "مبتدئ السلسلة";
+    const statusTag = s.status === "approved" ? '<span class="px-3 py-1 rounded-full bg-emerald-100 text-emeraldDeep text-xs font-bold">معتمدة ومنشورة</span>' : s.status === "rejected" ? '<span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold">مرفوضة</span>' : '<span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">قيد المراجعة</span>';
+    return '\n            <div class="rounded-3xl bg-ivory border border-sand p-5 space-y-3">\n              <div class="flex flex-wrap items-center justify-between gap-2">\n                <div>\n                  <h4 class="font-kufi text-lg font-bold text-charcoal">'.concat(s.title, '</h4>\n                  <div class="text-xs text-stone-500">').concat(s.source, " • المحيي: ").concat(creatorLabel, " • ").concat(s.country, "</div>\n                </div>\n                ").concat(statusTag, '\n              </div>\n              <p class="font-amiri text-base text-emeraldDeep bg-white rounded-2xl p-3 border border-sand">').concat(s.hadith, '</p>\n              <p class="text-xs text-stone-600"><strong>كيفية العمل:</strong> ').concat(s.howTo, "</p>\n              ").concat(s.rejectionReason ? '<p class="text-xs text-rose-700"><strong>سبب الرفض:</strong> '.concat(s.rejectionReason, "</p>") : "", '\n              <div class="flex flex-wrap items-center gap-2 pt-2">\n                ').concat(s.status !== "approved" ? "<button onclick=\"approveSubmission('".concat(s.id, '\')" class="px-4 py-2 rounded-xl bg-emeraldDeep text-white text-xs font-semibold hover:bg-emeraldBright cursor-pointer">اعتماد ونشر السنة</button>') : "", "\n                ").concat(s.status !== "rejected" ? '<input id="rejectReason_'.concat(s.id, '" type="text" placeholder="سبب الرفض أو طلب التعديل (اختياري)" class="px-3 py-2 rounded-xl bg-white border border-sand text-xs flex-1 min-w-[180px]" /><button onclick="rejectSubmission(\'').concat(s.id, '\')" class="px-4 py-2 rounded-xl bg-amber-100 text-amber-900 text-xs font-semibold hover:bg-amber-200 cursor-pointer">رفض</button>') : "", "\n                <button onclick=\"requestEditForSubmission('").concat(s.id, '\')" class="px-4 py-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 text-xs font-semibold hover:bg-sky-100 cursor-pointer">طلب تعديل</button>\n                <button onclick="deleteSubmission(\'').concat(s.id, '\')" class="px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-100 cursor-pointer">حذف</button>\n              </div>\n            </div>\n          ');
+  }).join("");
+}
+window.requestEditForSubmission = function(id) {
+  const item = (state.pendingSunan || []).find((s) => s.id === id);
+  if (!item) return;
+  const reasonInput = document.getElementById("rejectReason_" + id);
+  const note = reasonInput && reasonInput.value.trim() || prompt("اكتب ملاحظة طلب التعديل للعضو:");
+  if (!note) return;
+  pushMessage({
+    to: item.ownerEmail || "all",
+    subject: "طلب تعديل على سنة: ".concat(item.title),
+    body: note,
+    sunnahId: item.id
+  });
+  showToast("تم إرسال طلب التعديل إلى صندوق العضو.");
+};
+window.approveSubmission = function(id) {
+  const idx = (state.pendingSunan || []).findIndex((s) => s.id === id);
+  if (idx === -1) return;
+  const item = state.pendingSunan[idx];
+  item.status = "approved";
+  const exists = (state.approvedSunan || []).some((s) => s.id === item.id);
+  if (!exists) {
+    state.approvedSunan.unshift({
+      id: item.id,
+      title: item.title,
+      source: item.source,
+      grade: "معتمدة إداريًا",
+      hadith: item.hadith,
+      howTo: item.howTo,
+      isCustom: true
     });
-
-   function renderPendingUserBox() {
-      const box = document.getElementById('userPendingBox');
-      const items = state.pendingSunan || [];
-      if (!items.length) {
-        box.classList.add('hidden');
-        box.innerHTML = '';
-        return;
+  }
+  if (!state.chains[item.id] || state.chains[item.id].length === 0) {
+    state.chains[item.id] = [
+      {
+        id: "root_" + item.id,
+        parentId: null,
+        ownerId: item.ownerId || null,
+        name: item.hideName ? "" : item.creator || "مبتدئ السلسلة",
+        hideName: Boolean(item.hideName),
+        country: item.country || "غير محدد",
+        isRoot: true
       }
-      box.classList.remove('hidden');
-      box.innerHTML = `
-        <div class="rounded-2xl bg-ivory border border-sand p-4 space-y-2">
-          <div class="text-xs font-bold text-stone-700">السنن المرسلة للمراجعة:</div>
-          ${items.map((s) => {
-            const label = s.status === 'approved' ? 'معتمدة' : s.status === 'rejected' ? 'مرفوضة' : 'قيد المراجعة';
-            return `<div class="flex items-center justify-between text-xs bg-white rounded-xl px-3.5 py-2 border border-sand"><span class="font-semibold text-charcoal">${s.title}</span><span class="font-bold text-emeraldDeep">${label}</span></div>`;
-          }).join('')}
-        </div>
-      `;
-    } 
-
-    function renderSunan() {
-      const q = (document.getElementById('searchSunnah').value || '').trim().toLowerCase();
-      const grid = document.getElementById('sunnahGrid');
-      const occ = (document.getElementById('occasionFilter')?.value) || 'all';
-      const list = getAllSunan().filter((s) => {
-        const matchOcc = occ === 'all' || (s.occasion || 'daily') === occ;
-        const matchQ = !q || s.title.toLowerCase().includes(q) || s.hadith.toLowerCase().includes(q);
-        return matchOcc && matchQ;
-      });
-
-      grid.innerHTML = list
-        .map((s) => {
-          const nodes = state.chains[s.id] || [];
-          return `
-            <article class="glass-card rounded-3xl p-6 flex flex-col justify-between gap-4 hover:shadow-lg transition">
-              <div class="space-y-3">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="px-3 py-1 rounded-full bg-emerald-50 text-emeraldDeep text-xs font-semibold">${s.grade}</span>
-                  <span class="text-xs text-stone-500">${s.source}</span>
-                </div>
-                <h3 class="font-kufi text-lg font-bold text-charcoal leading-snug">${s.title}</h3>
-                <p class="font-amiri text-base text-stone-700 bg-ivory rounded-2xl p-3 border border-sand">${s.hadith}</p>
-                <p class="text-xs text-stone-600 leading-relaxed">${s.howTo}</p>
-              </div>
-              <div class="pt-3 border-t border-sand flex flex-wrap items-center justify-between gap-2">
-                <span class="privacy-metric text-xs font-semibold text-coralGlow">${nodes.length} حلقة</span>
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <button onclick="openLearnerModal('${s.id}', null)" class="px-3 py-1.5 rounded-xl bg-emeraldDeep text-white text-xs font-semibold hover:bg-emeraldBright cursor-pointer">
-                    ${nodes.length === 0 ? 'عملت بها' : 'أضف من عمل بها'}
-                  </button>
-                  <button onclick="selectSunnahTree('${s.id}')" class="px-2.5 py-1.5 rounded-xl bg-ivory border border-sand text-xs font-semibold text-stone-700 hover:bg-stone-100 cursor-pointer">
-                    السلسلة
-                  </button>
-                  <button onclick="copySunnahInvite('${s.id}')" class="px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900 hover:bg-amber-100 cursor-pointer">
-                    دعوة
-                  </button>
-                </div>
-              </div>
-            </article>
-          `;
-        })
-        .join('');
+    ];
+  }
+  pushMessage({
+    to: item.ownerEmail || "all",
+    subject: "تم اعتماد السنة: ".concat(item.title),
+    body: "تم اعتماد سنتك ونشرها في مكتبة السنن المحيية.",
+    sunnahId: item.id
+  });
+  state.selectedSunnahId = item.id;
+  saveState();
+  populateTreeSelector();
+  renderSunan();
+  renderChainTree();
+  renderPendingUserBox();
+  renderAdminPanel();
+  updateGlobalCounters();
+  showToast("تم اعتماد السنة ونشرها في المكتبة.");
+};
+window.rejectSubmission = function(id) {
+  const idx = (state.pendingSunan || []).findIndex((s) => s.id === id);
+  if (idx === -1) return;
+  const reasonInput = document.getElementById("rejectReason_" + id);
+  const reason = reasonInput ? reasonInput.value.trim() : "";
+  state.pendingSunan[idx].status = "rejected";
+  state.pendingSunan[idx].rejectionReason = reason;
+  pushMessage({
+    to: state.pendingSunan[idx].ownerEmail || "all",
+    subject: "ملاحظة حول السنة: ".concat(state.pendingSunan[idx].title),
+    body: reason || "لم يتم اعتماد السنة في هذه المرحلة.",
+    sunnahId: id
+  });
+  saveState();
+  renderPendingUserBox();
+  renderAdminPanel();
+  updateGlobalCounters();
+  showToast("تم رفض السنة.");
+};
+window.deleteSubmission = function(id) {
+  state.pendingSunan = (state.pendingSunan || []).filter((s) => s.id !== id);
+  state.approvedSunan = (state.approvedSunan || []).filter((s) => s.id !== id);
+  delete state.chains[id];
+  saveState();
+  populateTreeSelector();
+  renderSunan();
+  renderChainTree();
+  renderPendingUserBox();
+  renderAdminPanel();
+  updateGlobalCounters();
+  showToast("تم الحذف.");
+};
+(_a = document.getElementById("adminSendMsgBtn")) == null ? void 0 : _a.addEventListener("click", () => {
+  var _a2, _b2, _c2;
+  const to = (((_a2 = document.getElementById("adminMsgTargetEmail")) == null ? void 0 : _a2.value) || "").trim() || "all";
+  const subject = (((_b2 = document.getElementById("adminMsgSubject")) == null ? void 0 : _b2.value) || "").trim() || "رسالة من الإدارة";
+  const body = (((_c2 = document.getElementById("adminMsgBody")) == null ? void 0 : _c2.value) || "").trim();
+  if (!body) return showToast("اكتب نص الرسالة أولًا.");
+  pushMessage({ to, subject, body });
+  document.getElementById("adminMsgSubject").value = "";
+  document.getElementById("adminMsgBody").value = "";
+  showToast("تم إرسال الإشعار.");
+});
+function renderPendingUserBox() {
+  const box = document.getElementById("userPendingBox");
+  const items = state.pendingSunan || [];
+  if (!items.length) {
+    box.classList.add("hidden");
+    box.innerHTML = "";
+    return;
+  }
+  box.classList.remove("hidden");
+  box.innerHTML = '\n        <div class="rounded-2xl bg-ivory border border-sand p-4 space-y-2">\n          <div class="text-xs font-bold text-stone-700">السنن المرسلة للمراجعة:</div>\n          '.concat(items.map((s) => {
+    const label = s.status === "approved" ? "معتمدة" : s.status === "rejected" ? "مرفوضة" : "قيد المراجعة";
+    return '<div class="flex items-center justify-between text-xs bg-white rounded-xl px-3.5 py-2 border border-sand"><span class="font-semibold text-charcoal">'.concat(s.title, '</span><span class="font-bold text-emeraldDeep">').concat(label, "</span></div>");
+  }).join(""), "\n        </div>\n      ");
+}
+function renderSunan() {
+  var _a2;
+  const q = (document.getElementById("searchSunnah").value || "").trim().toLowerCase();
+  const grid = document.getElementById("sunnahGrid");
+  const occ = ((_a2 = document.getElementById("occasionFilter")) == null ? void 0 : _a2.value) || "all";
+  const list = getAllSunan().filter((s) => {
+    const matchOcc = occ === "all" || (s.occasion || "daily") === occ;
+    const matchQ = !q || s.title.toLowerCase().includes(q) || s.hadith.toLowerCase().includes(q);
+    return matchOcc && matchQ;
+  });
+  grid.innerHTML = list.map((s) => {
+    const nodes = state.chains[s.id] || [];
+    return '\n            <article class="glass-card rounded-3xl p-6 flex flex-col justify-between gap-4 hover:shadow-lg transition">\n              <div class="space-y-3">\n                <div class="flex items-center justify-between gap-2">\n                  <span class="px-3 py-1 rounded-full bg-emerald-50 text-emeraldDeep text-xs font-semibold">'.concat(s.grade, '</span>\n                  <span class="text-xs text-stone-500">').concat(s.source, '</span>\n                </div>\n                <h3 class="font-kufi text-lg font-bold text-charcoal leading-snug">').concat(s.title, '</h3>\n                <p class="font-amiri text-base text-stone-700 bg-ivory rounded-2xl p-3 border border-sand">').concat(s.hadith, '</p>\n                <p class="text-xs text-stone-600 leading-relaxed">').concat(s.howTo, '</p>\n              </div>\n              <div class="pt-3 border-t border-sand flex flex-wrap items-center justify-between gap-2">\n                <span class="privacy-metric text-xs font-semibold text-coralGlow">').concat(nodes.length, ' حلقة</span>\n                <div class="flex items-center gap-1.5 flex-wrap">\n                  <button onclick="openLearnerModal(\'').concat(s.id, '\', null)" class="px-3 py-1.5 rounded-xl bg-emeraldDeep text-white text-xs font-semibold hover:bg-emeraldBright cursor-pointer">\n                    ').concat(nodes.length === 0 ? "عملت بها" : "أضف من عمل بها", "\n                  </button>\n                  <button onclick=\"selectSunnahTree('").concat(s.id, '\')" class="px-2.5 py-1.5 rounded-xl bg-ivory border border-sand text-xs font-semibold text-stone-700 hover:bg-stone-100 cursor-pointer">\n                    السلسلة\n                  </button>\n                  <button onclick="copySunnahInvite(\'').concat(s.id, '\')" class="px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900 hover:bg-amber-100 cursor-pointer">\n                    دعوة\n                  </button>\n                </div>\n              </div>\n            </article>\n          ');
+  }).join("");
+}
+window.selectSunnahTree = function(id) {
+  state.selectedSunnahId = id;
+  saveState();
+  closePanelModal("libraryModal");
+  openPanelModal("chainModal");
+};
+function populateTreeSelector() {
+  const sel = document.getElementById("treeSunnahSelect");
+  const all = getAllSunan();
+  sel.innerHTML = all.map((s) => '<option value="'.concat(s.id, '">').concat(s.title, "</option>")).join("");
+  if (!all.some((s) => s.id === state.selectedSunnahId)) {
+    state.selectedSunnahId = all[0].id;
+  }
+  sel.value = state.selectedSunnahId;
+}
+function renderChainTree() {
+  const sunnah = getAllSunan().find((s) => s.id === state.selectedSunnahId) || DEFAULT_SUNAN[0];
+  const nodes = state.chains[sunnah.id] || [];
+  const countries = [...new Set(nodes.map((n) => (n.country || "").trim()).filter((c) => c && c !== "غير محدد"))];
+  document.getElementById("treeTitle").textContent = sunnah.title;
+  const hBox = document.getElementById("treeHadithBox");
+  if (hBox) {
+    document.getElementById("treeHadithText").textContent = sunnah.hadith || "";
+    document.getElementById("treeHadithSource").textContent = sunnah.source ? "المصدر: " + sunnah.source : "";
+    hBox.classList.toggle("hidden", !sunnah.hadith);
+  }
+  document.getElementById("treeSubtitle").textContent = nodes.length ? "سلسلة متصلة من ".concat(nodes.length, " حلقة") : "لا توجد حلقات مسجّلة لهذه السنة بعد.";
+  const nodeMap = new Map(nodes.map((n) => [n.id, n]));
+  let maxDepth = 0;
+  nodes.forEach((n) => {
+    let depth = 1;
+    let cur = n;
+    const seen = /* @__PURE__ */ new Set([n.id]);
+    while (cur.parentId && nodeMap.has(cur.parentId) && !seen.has(cur.parentId)) {
+      seen.add(cur.parentId);
+      depth += 1;
+      cur = nodeMap.get(cur.parentId);
     }
-
-    window.selectSunnahTree = function (id) {
-      state.selectedSunnahId = id;
-      saveState();
-      closePanelModal('libraryModal');
-      openPanelModal('chainModal');
-    };
-
-    function populateTreeSelector() {
-      const sel = document.getElementById('treeSunnahSelect');
-      const all = getAllSunan();
-      sel.innerHTML = all.map((s) => `<option value="${s.id}">${s.title}</option>`).join('');
-      if (!all.some((s) => s.id === state.selectedSunnahId)) {
-        state.selectedSunnahId = all[0].id;
-      }
-      sel.value = state.selectedSunnahId;
+    if (depth > maxDepth) maxDepth = depth;
+  });
+  document.getElementById("treeCount").textContent = nodes.length;
+  document.getElementById("treeCountriesCount").textContent = countries.length;
+  const depthEl = document.getElementById("treeDepthCount");
+  if (depthEl) depthEl.textContent = maxDepth;
+  document.getElementById("treeStartOrAddBtn").textContent = nodes.length === 0 ? "انضم إلى سلسلة إحياء سنة" : "أضف من عمل بها بعدك";
+  const container = document.getElementById("treeContainer");
+  if (!nodes.length) {
+    container.innerHTML = '<div class="rounded-3xl bg-white border border-dashed border-sand p-10 text-center space-y-2"><div class="font-kufi text-lg font-bold text-charcoal">السلسلة بانتظار من يحييها</div><p class="text-xs text-stone-500">سجّل دخولك في «حساب أحيها» ثم اضغط «انضم إلى سلسلة إحياء سنة» لبدء السلسلة.</p></div>';
+  } else {
+    container.innerHTML = nodes.map((n, i) => {
+      const nameLabel = state.sincerityMode || n.hideName ? "محيٍ (مخفي للإخلاص)" : n.name || "محيٍ";
+      return '\n              <div class="relative pr-10">\n                <span class="absolute right-3.5 top-5 w-3.5 h-3.5 rounded-full '.concat(n.isRoot ? "bg-coralGlow" : "bg-emeraldBright", ' ring-4 ring-white"></span>\n                <div class="rounded-2xl bg-white border border-sand p-4 flex flex-wrap items-center justify-between gap-3">\n                  <div>\n                    <div class="text-xs font-bold text-emeraldDeep">').concat(n.isRoot ? "مبتدئ السلسلة" : "الحلقة ".concat(i + 1), '</div>\n                    <div class="privacy-metric font-semibold text-sm text-charcoal mt-0.5">').concat(nameLabel, '</div>\n                    <div class="text-xs text-stone-500">').concat(n.country, "</div>\n                  </div>\n                  <button onclick=\"openLearnerModal('").concat(sunnah.id, "', '").concat(n.id, '\')" class="px-3.5 py-2 rounded-xl bg-ivory border border-sand text-xs font-semibold text-emeraldDeep hover:bg-emerald-50 cursor-pointer">\n                    أضف من علّمه\n                  </button>\n                </div>\n              </div>\n            ');
+    }).join("");
+  }
+  const pinsLayer = document.getElementById("mapPinsLayer");
+  const emptyLabel = document.getElementById("mapEmptyLabel");
+  const chips = document.getElementById("countriesChips");
+  if (!countries.length) {
+    pinsLayer.innerHTML = "";
+    emptyLabel.classList.remove("hidden");
+    chips.innerHTML = "";
+  } else {
+    emptyLabel.classList.add("hidden");
+    const fallbackCoords = [
+      { top: "38%", left: "22%" },
+      { top: "46%", left: "56%" },
+      { top: "33%", left: "48%" },
+      { top: "55%", left: "72%" },
+      { top: "62%", left: "34%" }
+    ];
+    pinsLayer.innerHTML = countries.map((c, idx) => {
+      const clean = c.trim();
+      const matchedKey = Object.keys(COUNTRY_COORDS).find((k) => clean.includes(k));
+      const p = matchedKey ? COUNTRY_COORDS[matchedKey] : fallbackCoords[idx % fallbackCoords.length];
+      return '<span title="'.concat(clean, '" style="top:').concat(p.top, ";left:").concat(p.left, '" class="absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"><span class="map-dot absolute w-5 h-5 rounded-full bg-amber-400/50"></span><span class="relative w-2.5 h-2.5 rounded-full bg-amber-300"></span></span>');
+    }).join("");
+    chips.innerHTML = countries.map((c) => '<span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emeraldDeep font-semibold">'.concat(c, "</span>")).join("");
+  }
+}
+function openLearnerModal(sunnahId, parentId) {
+  requireUserAccount(() => {
+    activeModalSunnahId = sunnahId;
+    activeModalParentId = parentId;
+    const nodes = state.chains[sunnahId] || [];
+    if (!activeModalParentId && nodes.length > 0) {
+      activeModalParentId = nodes[nodes.length - 1].id;
     }
-
-    function renderChainTree() {
-      const sunnah = getAllSunan().find((s) => s.id === state.selectedSunnahId) || DEFAULT_SUNAN[0];
-      const nodes = state.chains[sunnah.id] || [];
-      const countries = [...new Set(nodes.map((n) => (n.country || '').trim()).filter((c) => c && c !== 'غير محدد'))];
-
-      document.getElementById('treeTitle').textContent = sunnah.title;
-      const hBox = document.getElementById('treeHadithBox');
-      if (hBox) {
-        document.getElementById('treeHadithText').textContent = sunnah.hadith || '';
-        document.getElementById('treeHadithSource').textContent = sunnah.source ? ('المصدر: ' + sunnah.source) : '';
-        hBox.classList.toggle('hidden', !sunnah.hadith);
-      }
-      document.getElementById('treeSubtitle').textContent = nodes.length ? `سلسلة متصلة من ${nodes.length} حلقة` : 'لا توجد حلقات مسجّلة لهذه السنة بعد.';
-      const nodeMap = new Map(nodes.map((n) => [n.id, n]));
-      let maxDepth = 0;
-      nodes.forEach((n) => {
-        let depth = 1;
-        let cur = n;
-        const seen = new Set([n.id]);
-        while (cur.parentId && nodeMap.has(cur.parentId) && !seen.has(cur.parentId)) {
-          seen.add(cur.parentId);
-          depth += 1;
-          cur = nodeMap.get(cur.parentId);
-        }
-        if (depth > maxDepth) maxDepth = depth;
-      });
-      document.getElementById('treeCount').textContent = nodes.length;
-      document.getElementById('treeCountriesCount').textContent = countries.length;
-      const depthEl = document.getElementById('treeDepthCount');
-      if (depthEl) depthEl.textContent = maxDepth;
-      document.getElementById('treeStartOrAddBtn').textContent = nodes.length === 0 ? 'انضم إلى سلسلة إحياء سنة' : 'أضف من عمل بها بعدك';
-
-      const container = document.getElementById('treeContainer');
-      if (!nodes.length) {
-        container.innerHTML = `<div class="rounded-3xl bg-white border border-dashed border-sand p-10 text-center space-y-2"><div class="font-kufi text-lg font-bold text-charcoal">السلسلة بانتظار من يحييها</div><p class="text-xs text-stone-500">سجّل دخولك في «حساب أحيها» ثم اضغط «انضم إلى سلسلة إحياء سنة» لبدء السلسلة.</p></div>`;
-      } else {
-        container.innerHTML = nodes
-          .map((n, i) => {
-            const nameLabel = state.sincerityMode || n.hideName ? 'محيٍ (مخفي للإخلاص)' : (n.name || 'محيٍ');
-            return `
-              <div class="relative pr-10">
-                <span class="absolute right-3.5 top-5 w-3.5 h-3.5 rounded-full ${n.isRoot ? 'bg-coralGlow' : 'bg-emeraldBright'} ring-4 ring-white"></span>
-                <div class="rounded-2xl bg-white border border-sand p-4 flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <div class="text-xs font-bold text-emeraldDeep">${n.isRoot ? 'مبتدئ السلسلة' : `الحلقة ${i + 1}`}</div>
-                    <div class="privacy-metric font-semibold text-sm text-charcoal mt-0.5">${nameLabel}</div>
-                    <div class="text-xs text-stone-500">${n.country}</div>
-                  </div>
-                  <button onclick="openLearnerModal('${sunnah.id}', '${n.id}')" class="px-3.5 py-2 rounded-xl bg-ivory border border-sand text-xs font-semibold text-emeraldDeep hover:bg-emerald-50 cursor-pointer">
-                    أضف من علّمه
-                  </button>
-                </div>
-              </div>
-            `;
-          })
-          .join('');
-      }
-
-      const pinsLayer = document.getElementById('mapPinsLayer');
-      const emptyLabel = document.getElementById('mapEmptyLabel');
-      const chips = document.getElementById('countriesChips');
-      if (!countries.length) {
-        pinsLayer.innerHTML = '';
-        emptyLabel.classList.remove('hidden');
-        chips.innerHTML = '';
-      } else {
-        emptyLabel.classList.add('hidden');
-        const fallbackCoords = [
-          { top: '38%', left: '22%' },
-          { top: '46%', left: '56%' },
-          { top: '33%', left: '48%' },
-          { top: '55%', left: '72%' },
-          { top: '62%', left: '34%' }
-        ];
-        pinsLayer.innerHTML = countries
-          .map((c, idx) => {
-            const clean = c.trim();
-            const matchedKey = Object.keys(COUNTRY_COORDS).find((k) => clean.includes(k));
-            const p = matchedKey ? COUNTRY_COORDS[matchedKey] : fallbackCoords[idx % fallbackCoords.length];
-            return `<span title="${clean}" style="top:${p.top};left:${p.left}" class="absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"><span class="map-dot absolute w-5 h-5 rounded-full bg-amber-400/50"></span><span class="relative w-2.5 h-2.5 rounded-full bg-amber-300"></span></span>`;
-          })
-          .join('');
-        chips.innerHTML = countries.map((c) => `<span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emeraldDeep font-semibold">${c}</span>`).join('');
-      }
-    }
-
-    function openLearnerModal(sunnahId, parentId) {
-      requireUserAccount(() => {
-        activeModalSunnahId = sunnahId;
-        activeModalParentId = parentId;
-        const nodes = state.chains[sunnahId] || [];
-        if (!activeModalParentId && nodes.length > 0) {
-          activeModalParentId = nodes[nodes.length - 1].id;
-        }
-        document.getElementById('learnerModalTitle').textContent = nodes.length === 0 ? 'انضم إلى سلسلة إحياء سنة — مبتدئ السلسلة' : 'أضف من عمل بها بعدك';
-        const modal = document.getElementById('learnerModal');
-        modal.classList.add('is-open');
-        syncBodyScrollLock();
-      });
-    }
-
-    function closeLearnerModal() {
-      const modal = document.getElementById('learnerModal');
-      modal.classList.remove('is-open');
-      syncBodyScrollLock();
-    }
-
-    function renderLegacy() {
-      const grid = document.getElementById('legacyGrid');
-      const items = state.legacyChains || [];
-      if (!items.length) {
-        grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-stone-500 bg-ivory rounded-2xl border border-sand">لا توجد سنن معتمدة محيية عن الغير بعد.</div>`;
-        return;
-      }
-      grid.innerHTML = items
-        .map((l) => `
-          <div class="rounded-2xl bg-ivory border border-sand p-5 space-y-2">
-            <div class="font-kufi text-base font-bold text-charcoal">إهداء إلى: ${l.lovedOne}</div>
-            <div class="text-xs text-emeraldDeep font-semibold">${l.sunnah}</div>
-            <div class="privacy-metric text-xs text-stone-500">الحلقات المتصلة: ${l.count}</div>
-          </div>
-        `)
-        .join('');
-    }
-
-    function updateGlobalCounters() {
-      const allNodes = Object.values(state.chains || {}).flat();
-      const countries = new Set(allNodes.map((n) => n.country).filter(Boolean));
-      const pending = (state.pendingSunan || []).filter((s) => s.status === 'pending').length;
-
-      document.getElementById('statActiveUsers').textContent = allNodes.length;
-      document.getElementById('statTotalChains').textContent = allNodes.length;
-      document.getElementById('statCountries').textContent = countries.size;
-      document.getElementById('statPending').textContent = pending;
-    }
-
-    function applySincerityMode() {
-      document.body.classList.toggle('sincerity-active', Boolean(state.sincerityMode));
-      const dot = document.getElementById('sincerityDot');
-      dot.className = state.sincerityMode ? 'w-2 h-2 rounded-full bg-emeraldBright' : 'w-2 h-2 rounded-full bg-goldLight';
-    }
-
-    function applyNightMode() {
-      document.documentElement.classList.toggle('night-mode', Boolean(state.nightMode));
-      const btn = document.getElementById('nightModeToggleBtn');
-      if (btn) {
-        btn.className = state.nightMode
-          ? 'w-10 h-10 rounded-full flex items-center justify-center border transition cursor-pointer bg-amber-400 border-amber-300 text-slate-950 hover:bg-amber-300'
-          : 'w-10 h-10 rounded-full flex items-center justify-center border transition cursor-pointer bg-slate-900 border-slate-700 text-amber-300 hover:bg-slate-800';
-      }
-    }
-
-    document.getElementById('nightModeToggleBtn').addEventListener('click', () => {
-      state.nightMode = !state.nightMode;
-      saveState();
-      applyNightMode();
-      showToast(state.nightMode ? 'تم تفعيل النسخة الليلية.' : 'تمت العودة للوضع النهاري.');
-    });
-
-    document.getElementById('sincerityToggleBtn').addEventListener('click', () => {
-      state.sincerityMode = !state.sincerityMode;
-      saveState();
-      applySincerityMode();
-      renderChainTree();
-      showToast(state.sincerityMode ? 'تم تفعيل وضع الإخفاء.' : 'تم إيقاف وضع الإخفاء.');
-    });
-
-    document.getElementById('searchSunnah').addEventListener('input', renderSunan);
-    document.getElementById('occasionFilter')?.addEventListener('change', renderSunan);
-    document.getElementById('treeSunnahSelect').addEventListener('change', (e) => {
-      state.selectedSunnahId = e.target.value;
-      saveState();
-      renderChainTree();
-    });
-
-    document.getElementById('treeStartOrAddBtn').addEventListener('click', () => openLearnerModal(state.selectedSunnahId, null));
-    document.getElementById('closeLearnerModal').addEventListener('click', closeLearnerModal);
-    document.getElementById('learnerModal').addEventListener('click', (e) => {
-      if (e.target.id === 'learnerModal') closeLearnerModal();
-    });
-
-    document.getElementById('learnerForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const name = document.getElementById('lnName').value.trim();
-      const hideName = document.getElementById('lnHideName').checked || Boolean(state.currentUser && state.currentUser.hidePublic);
-      const country = document.getElementById('lnCountry').value.trim();
-      if (!country) return;
-
-      if (!state.chains[activeModalSunnahId]) state.chains[activeModalSunnahId] = [];
-      const nodes = state.chains[activeModalSunnahId];
-      const isRoot = nodes.length === 0;
-
-      const resolvedParentId = isRoot
-        ? null
-        : activeModalParentId ||
-          (state.invitedParentId && nodes.some((n) => n.id === state.invitedParentId) ? state.invitedParentId : null) ||
-          (state.invitedByRef
-            ? (nodes.find((n) => n.ownerId === state.invitedByRef)?.id || nodes[nodes.length - 1].id)
-            : nodes[nodes.length - 1].id);
-      nodes.push({
-        id: 'n_' + Date.now(),
-        parentId: resolvedParentId,
-        ownerId: state.currentUser ? state.currentUser.id : null,
-        name: hideName ? '' : name || (state.currentUser ? state.currentUser.name : isRoot ? 'مبتدئ السلسلة' : 'عامل بالسنّة'),
-        hideName,
-        country,
-        isRoot
-      });
-
-      state.selectedSunnahId = activeModalSunnahId;
-      state.invitedParentId = null;
-      saveState();
-      closeLearnerModal();
-      populateTreeSelector();
-      renderSunan();
-      renderChainTree();
-      renderUserAuthModal();
-      updateGlobalCounters();
-      showToast('تم انضمام الحلقة وربطها بحسابك.');
-    })
-    
-document.getElementById('customSunnahForm').addEventListener('submit', async (e) => {
+    document.getElementById("learnerModalTitle").textContent = nodes.length === 0 ? "انضم إلى سلسلة إحياء سنة — مبتدئ السلسلة" : "أضف من عمل بها بعدك";
+    const modal = document.getElementById("learnerModal");
+    modal.classList.add("is-open");
+    syncBodyScrollLock();
+  });
+}
+function closeLearnerModal() {
+  const modal = document.getElementById("learnerModal");
+  modal.classList.remove("is-open");
+  syncBodyScrollLock();
+}
+function renderLegacy() {
+  const grid = document.getElementById("legacyGrid");
+  const items = state.legacyChains || [];
+  if (!items.length) {
+    grid.innerHTML = '<div class="col-span-full text-center py-8 text-xs text-stone-500 bg-ivory rounded-2xl border border-sand">لا توجد سنن معتمدة محيية عن الغير بعد.</div>';
+    return;
+  }
+  grid.innerHTML = items.map((l) => '\n          <div class="rounded-2xl bg-ivory border border-sand p-5 space-y-2">\n            <div class="font-kufi text-base font-bold text-charcoal">إهداء إلى: '.concat(l.lovedOne, '</div>\n            <div class="text-xs text-emeraldDeep font-semibold">').concat(l.sunnah, '</div>\n            <div class="privacy-metric text-xs text-stone-500">الحلقات المتصلة: ').concat(l.count, "</div>\n          </div>\n        ")).join("");
+}
+function updateGlobalCounters() {
+  const allNodes = Object.values(state.chains || {}).flat();
+  const countries = new Set(allNodes.map((n) => n.country).filter(Boolean));
+  const pending = (state.pendingSunan || []).filter((s) => s.status === "pending").length;
+  document.getElementById("statActiveUsers").textContent = allNodes.length;
+  document.getElementById("statTotalChains").textContent = allNodes.length;
+  document.getElementById("statCountries").textContent = countries.size;
+  document.getElementById("statPending").textContent = pending;
+}
+function applySincerityMode() {
+  document.body.classList.toggle("sincerity-active", Boolean(state.sincerityMode));
+  const dot = document.getElementById("sincerityDot");
+  dot.className = state.sincerityMode ? "w-2 h-2 rounded-full bg-emeraldBright" : "w-2 h-2 rounded-full bg-goldLight";
+}
+function applyNightMode() {
+  document.documentElement.classList.toggle("night-mode", Boolean(state.nightMode));
+  const btn = document.getElementById("nightModeToggleBtn");
+  if (btn) {
+    btn.className = state.nightMode ? "w-10 h-10 rounded-full flex items-center justify-center border transition cursor-pointer bg-amber-400 border-amber-300 text-slate-950 hover:bg-amber-300" : "w-10 h-10 rounded-full flex items-center justify-center border transition cursor-pointer bg-slate-900 border-slate-700 text-amber-300 hover:bg-slate-800";
+  }
+}
+document.getElementById("nightModeToggleBtn").addEventListener("click", () => {
+  state.nightMode = !state.nightMode;
+  saveState();
+  applyNightMode();
+  showToast(state.nightMode ? "تم تفعيل النسخة الليلية." : "تمت العودة للوضع النهاري.");
+});
+document.getElementById("sincerityToggleBtn").addEventListener("click", () => {
+  state.sincerityMode = !state.sincerityMode;
+  saveState();
+  applySincerityMode();
+  renderChainTree();
+  showToast(state.sincerityMode ? "تم تفعيل وضع الإخفاء." : "تم إيقاف وضع الإخفاء.");
+});
+document.getElementById("searchSunnah").addEventListener("input", renderSunan);
+(_b = document.getElementById("occasionFilter")) == null ? void 0 : _b.addEventListener("change", renderSunan);
+document.getElementById("treeSunnahSelect").addEventListener("change", (e) => {
+  state.selectedSunnahId = e.target.value;
+  saveState();
+  renderChainTree();
+});
+document.getElementById("treeStartOrAddBtn").addEventListener("click", () => openLearnerModal(state.selectedSunnahId, null));
+document.getElementById("closeLearnerModal").addEventListener("click", closeLearnerModal);
+document.getElementById("learnerModal").addEventListener("click", (e) => {
+  if (e.target.id === "learnerModal") closeLearnerModal();
+});
+document.getElementById("learnerForm").addEventListener("submit", (e) => {
+  var _a2;
   e.preventDefault();
-
+  const name = document.getElementById("lnName").value.trim();
+  const hideName = document.getElementById("lnHideName").checked || Boolean(state.currentUser && state.currentUser.hidePublic);
+  const country = document.getElementById("lnCountry").value.trim();
+  if (!country) return;
+  if (!state.chains[activeModalSunnahId]) state.chains[activeModalSunnahId] = [];
+  const nodes = state.chains[activeModalSunnahId];
+  const isRoot = nodes.length === 0;
+  const resolvedParentId = isRoot ? null : activeModalParentId || (state.invitedParentId && nodes.some((n) => n.id === state.invitedParentId) ? state.invitedParentId : null) || (state.invitedByRef ? ((_a2 = nodes.find((n) => n.ownerId === state.invitedByRef)) == null ? void 0 : _a2.id) || nodes[nodes.length - 1].id : nodes[nodes.length - 1].id);
+  nodes.push({
+    id: "n_" + Date.now(),
+    parentId: resolvedParentId,
+    ownerId: state.currentUser ? state.currentUser.id : null,
+    name: hideName ? "" : name || (state.currentUser ? state.currentUser.name : isRoot ? "مبتدئ السلسلة" : "عامل بالسنّة"),
+    hideName,
+    country,
+    isRoot
+  });
+  state.selectedSunnahId = activeModalSunnahId;
+  state.invitedParentId = null;
+  saveState();
+  closeLearnerModal();
+  populateTreeSelector();
+  renderSunan();
+  renderChainTree();
+  renderUserAuthModal();
+  updateGlobalCounters();
+  showToast("تم انضمام الحلقة وربطها بحسابك.");
+});
+document.getElementById("customSunnahForm").addEventListener("submit", async (e) => {
+  var _a2, _b2, _c2, _d;
+  e.preventDefault();
   const form = e.currentTarget;
   const btn = form.querySelector('button[type="submit"]');
-
-  const title = document.getElementById('csTitle').value.trim();
-  const source = document.getElementById('csSource').value.trim();
-  const hadith = document.getElementById('csHadith').value.trim();
-  const howTo = document.getElementById('csHowTo').value.trim();
-  const creator = document.getElementById('csCreator').value.trim();
-  const country = document.getElementById('csCountry').value.trim();
-  const hideName = document.getElementById('csHideName').checked;
-  const condition = document.getElementById('csCondition')?.value.trim() || '';
-
+  const title = document.getElementById("csTitle").value.trim();
+  const source = document.getElementById("csSource").value.trim();
+  const hadith = document.getElementById("csHadith").value.trim();
+  const howTo = document.getElementById("csHowTo").value.trim();
+  const creator = document.getElementById("csCreator").value.trim();
+  const country = document.getElementById("csCountry").value.trim();
+  const hideName = document.getElementById("csHideName").checked;
+  const condition = ((_a2 = document.getElementById("csCondition")) == null ? void 0 : _a2.value.trim()) || "";
   const sb = window.supabaseClient;
-
   if (!sb) {
-    showToast('تعذر الاتصال بقاعدة البيانات. لم تُرسل السنة.');
+    showToast("تعذر الاتصال بقاعدة البيانات. لم تُرسل السنة.");
     return;
   }
-
   if (!title || !source || !hadith || !howTo || !country) {
-    showToast('يرجى استكمال الحقول المطلوبة.');
+    showToast("يرجى استكمال الحقول المطلوبة.");
     return;
   }
-
   if (btn) btn.disabled = true;
-
   try {
     const { data: authData, error: authError } = await sb.auth.getSession();
-
     if (authError) throw authError;
-
-    const session = authData?.session;
-
+    const session = authData == null ? void 0 : authData.session;
     const row = {
-      title: title,
-      category: 'مقترحة',
+      title,
+      category: "مقترحة",
       summary: JSON.stringify({
-        hadith: hadith,
-        howTo: howTo,
-        creator: creator,
-        country: country,
-        hideName: hideName,
-        condition: condition
+        hadith,
+        howTo,
+        creator,
+        country,
+        hideName,
+        condition
       }),
-      source: source,
-      status: 'pending',
-      submitted_by: session?.user?.id || null
+      source,
+      status: "pending",
+      submitted_by: ((_b2 = session == null ? void 0 : session.user) == null ? void 0 : _b2.id) || null
     };
-
-    const { data, error } = await sb
-      .from('pending_sunan')
-      .insert([row])
-      .select()
-      .single();
-
+    const { data, error } = await sb.from("pending_sunan").insert([row]).select().single();
     if (error) throw error;
-
     const savedItem = {
       id: data.id,
-      ownerId: session?.user?.id || null,
-      ownerEmail: session?.user?.email || null,
-      title: title,
-      source: source,
-      hadith: hadith,
-      howTo: howTo,
-      creator: creator,
-      country: country,
-      hideName: hideName,
-      condition: condition,
-      status: 'pending'
+      ownerId: ((_c2 = session == null ? void 0 : session.user) == null ? void 0 : _c2.id) || null,
+      ownerEmail: ((_d = session == null ? void 0 : session.user) == null ? void 0 : _d.email) || null,
+      title,
+      source,
+      hadith,
+      howTo,
+      creator,
+      country,
+      hideName,
+      condition,
+      status: "pending"
     };
-
     state.pendingSunan = state.pendingSunan || [];
     state.pendingSunan.unshift(savedItem);
-
     saveState();
     form.reset();
     renderPendingUserBox();
     renderAdminPanel();
     updateGlobalCounters();
-
-    showToast('تم حفظ السنة في قاعدة البيانات وإرسالها للمراجعة.');
-
+    showToast("تم حفظ السنة في قاعدة البيانات وإرسالها للمراجعة.");
   } catch (error) {
-    console.error('Ahyeha submission error:', error);
-    showToast('لم تُرسل السنة. سبب الخطأ: ' + (error.message || 'خطأ غير معروف'));
+    console.error("Ahyeha submission error:", error);
+    showToast("لم تُرسل السنة. سبب الخطأ: " + (error.message || "خطأ غير معروف"));
   } finally {
-  if (btn) btn.disabled = false;
+    if (btn) btn.disabled = false;
   }
 });
-    document.getElementById('legacyForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      requireUserAccount(() => {
-        const lovedOne = document.getElementById('legacyLovedOne').value.trim();
-        const sunnah = document.getElementById('legacySunnah').value.trim();
-        state.legacyChains.unshift({
-          id: 'leg_' + Date.now(),
-          ownerId: state.currentUser ? state.currentUser.id : null,
-          lovedOne,
-          sunnah,
-          count: 1
-        });
-        saveState();
-        e.target.reset();
-        renderLegacy();
-        showToast('تم إنشاء سلسلة الصدقة الجارية.');
-      });
+document.getElementById("legacyForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  requireUserAccount(() => {
+    const lovedOne = document.getElementById("legacyLovedOne").value.trim();
+    const sunnah = document.getElementById("legacySunnah").value.trim();
+    state.legacyChains.unshift({
+      id: "leg_" + Date.now(),
+      ownerId: state.currentUser ? state.currentUser.id : null,
+      lovedOne,
+      sunnah,
+      count: 1
     });
-
-    window.copyInviteLink = function () {
-      const all = getAllSunan();
-      const sunnah = all.find((s) => s.id === state.selectedSunnahId) || all[0] || DEFAULT_SUNAN[0];
-      const nodes = (state.chains && state.chains[sunnah.id]) || [];
-      const mine = state.currentUser ? nodes.find(n => n.ownerId === state.currentUser.id) : null;
-      const parentId = mine ? mine.id : (nodes[nodes.length - 1]?.id || null);
-      const url = buildCompactChainUrl(sunnah.id, parentId);
-      const shareText = `سلسلة إحياء سنّة: ${sunnah.title}\n${url}`;
-      copyTextReliable(shareText, 'تم نسخ رابط الدعوة: ' + url);
-    };
-
-    document.getElementById('copyInviteBtn').addEventListener('click', copyInviteLink);
-
-    document.getElementById('userAuthBtn').addEventListener('click', () => openUserAuthModal('login'));
-    document.getElementById('closeUserAuthModal').addEventListener('click', closeUserAuthModal);
-    document.getElementById('userAuthModal').addEventListener('click', (e) => {
-      if (e.target.id === 'userAuthModal') closeUserAuthModal();
-    });
-
-    document.getElementById('userLoginForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const email = document.getElementById('ulEmail').value.trim().toLowerCase();
-      const pass = document.getElementById('ulPassword').value.trim();
-
-      if (email === ADMIN_EMAIL && pass === ADMIN_CODE) {
-        state.adminAuthenticated = true;
-        state.currentUser = { id: 'admin_root', name: ADMIN_NAME, email: ADMIN_EMAIL, hidePublic: false, role: 'admin' };
-        saveState();
-        closeUserAuthModal();
-        renderUserAuthModal();
-        openAdminGateModal();
-        showToast('تم تسجيل دخول الإدارة.');
-        return;
-      }
-
-      const found = (state.users || []).find((u) => u.email === email && u.password === pass);
-      if (!found) {
-        showToast('بيانات الدخول غير صحيحة.');
-        return;
-      }
-      state.currentUser = { id: found.id, name: found.name, email: found.email, hidePublic: Boolean(found.hidePublic) };
-      saveState();
-      renderUserAuthModal();
-      const fn = pendingAuthAction;
-      closeUserAuthModal();
-      showToast(`مرحبًا ${found.name}.`);
-      if (typeof fn === 'function') fn();
-    });
-
-    document.getElementById('userRegisterForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const name = document.getElementById('urName').value.trim();
-      const email = document.getElementById('urEmail').value.trim().toLowerCase();
-      const password = document.getElementById('urPassword').value.trim();
-      const hidePublic = document.getElementById('urHidePublic').checked;
-      const id = 'u_' + btoa(unescape(encodeURIComponent(email))).replace(/=/g, '');
-
-      state.users = state.users || [];
-      const existingIdx = state.users.findIndex((u) => u.email === email);
-      const userObj = { id, name, email, password, hidePublic };
-      if (existingIdx >= 0) state.users[existingIdx] = userObj;
-      else state.users.push(userObj);
-
-      state.currentUser = { id, name, email, hidePublic };
-      saveState();
-      renderUserAuthModal();
-      const fn = pendingAuthAction;
-      closeUserAuthModal();
-      showToast(`تم إنشاء الحساب ومرحبًا ${name}.`);
-      if (typeof fn === 'function') fn();
-    });
-
-    document.getElementById('sendRecoveryCodeBtn').addEventListener('click', async () => {
-      const email = (document.getElementById('recEmail').value || '').trim().toLowerCase();
-      if (!email) return showToast('أدخل البريد الإلكتروني المسجل أولًا.');
-      const code = String(Math.floor(100000 + Math.random() * 900000));
-      state.recoveryCodes = state.recoveryCodes || {};
-      state.recoveryCodes[email] = { code, expires: Date.now() + 15 * 60 * 1000 };
-      saveState();
-
-      let sentViaSupabase = false;
-      try {
-        if (window.supabaseClient && window.supabaseClient.auth && typeof window.supabaseClient.auth.resetPasswordForEmail === 'function') {
-          const { error } = await window.supabaseClient.auth.resetPasswordForEmail(email, {
-            redirectTo: location.origin + location.pathname
-          });
-          if (!error) sentViaSupabase = true;
-        }
-      } catch {}
-
-      if (sentViaSupabase) {
-        document.getElementById('recCodeHint').textContent = `تم إرسال رابط/رمز الاستعادة إلى بريدك. (رمز التحقق الفوري في حال عدم وصوله: ${code})`;
-        showToast('تم إرسال رسالة الاستعادة إلى البريد الإلكتروني.');
-      } else {
-        document.getElementById('recCodeHint').textContent = `تعذّر الإرسال التلقائي عبر البريد؛ استخدم رمز التحقق الفوري: ${code}`;
-        showToast('تم توليد رمز الاستعادة الفوري.');
-      }
-    });
-
-    document.getElementById('userRecoveryForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const email = (document.getElementById('recEmail').value || '').trim().toLowerCase();
-      const code = (document.getElementById('recCode').value || '').trim();
-      const newPass = (document.getElementById('recNewPassword').value || '').trim();
-      const entry = (state.recoveryCodes || {})[email];
-
-      let verifiedOtp = false;
-      try {
-        if (window.supabaseClient && window.supabaseClient.auth && typeof window.supabaseClient.auth.verifyOtp === 'function') {
-          const { data, error } = await window.supabaseClient.auth.verifyOtp({ email, token: code, type: 'recovery' });
-          if (!error && data && data.session) {
-            verifiedOtp = true;
-            await window.supabaseClient.auth.updateUser({ password: newPass });
-          }
-        }
-      } catch {}
-
-      const localValid = Boolean(entry && entry.code === code && Date.now() <= entry.expires);
-      if (!verifiedOtp && !localValid) {
-        return showToast('رمز الاستعادة غير صحيح أو منتهي الصلاحية.');
-      }
-
-      state.users = state.users || [];
-      let user = state.users.find((u) => u.email === email);
-      if (!user) {
-        const id = 'u_' + btoa(unescape(encodeURIComponent(email))).replace(/=/g, '');
-        user = { id, name: email.split('@')[0], email, password: newPass, hidePublic: false };
-        state.users.push(user);
-      } else {
-        user.password = newPass;
-      }
-      if (entry) delete state.recoveryCodes[email];
-      saveState();
-      showToast('تم تحديث كلمة المرور بنجاح، يمكنك الدخول الآن.');
-      switchAuthTab('login');
-    });
-
-    document.getElementById('markMessagesReadBtn')?.addEventListener('click', () => {
-      if (!state.currentUser) return;
-      (state.messages || []).forEach((m) => {
-        if (m.to === 'all' || m.to === state.currentUser.email.toLowerCase()) m.read = true;
-      });
-      saveState();
-      renderUserAuthModal();
-    });
-
-    document.getElementById('userLogoutBtn').addEventListener('click', () => {
-      state.currentUser = null;state.adminAuthenticated = false;
-if (typeof renderAdminPanel === 'function') renderAdminPanel();
-      saveState();
-      renderUserAuthModal();
-      showToast('تم تسجيل الخروج.');
-    });
-
-    document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const email = document.getElementById('adminEmail').value.trim().toLowerCase();
-      const code = document.getElementById('adminCode').value.trim();
-      if (email === ADMIN_EMAIL && code === ADMIN_CODE) {
-        state.adminAuthenticated = true;
-        state.currentUser = { id: 'admin_root', name: ADMIN_NAME, email: ADMIN_EMAIL, hidePublic: false, role: 'admin' };
-        saveState();
-        renderAdminPanel();
-        renderUserAuthModal();
-        showToast('تم فتح لوحة الإدارة.');
-      } else {
-        showToast('بيانات الدخول الإدارية غير صحيحة.');
-      }
-    });
-
-    document.getElementById('adminLogoutBtn').addEventListener('click', () => {
-      state.adminAuthenticated = false;if (state.currentUser && state.currentUser.id === 'admin_root') state.currentUser = null;
-      saveState();
-      renderAdminPanel();
-    });
-
-    function resetAllData() {
-      const keepAuth = state.adminAuthenticated;
-      const keepUser = state.currentUser;
-      const keepUsers = state.users;
-      state = initialState();
-      state.adminAuthenticated = keepAuth;
-      state.currentUser = keepUser;
-      state.users = keepUsers || [];
-      saveState();
-      populateTreeSelector();
-      renderSunan();
-      renderChainTree();
-      renderLegacy();
-      renderPendingUserBox();
-      renderUserAuthModal();
-      renderAdminPanel();
-      updateGlobalCounters();
-      showToast('تمت إعادة تصفير البيانات المحلية إلى 0.');
-    }
-
-    document.getElementById('resetAllBtn').addEventListener('click', resetAllData);
-    document.getElementById('adminResetLocalBtn').addEventListener('click', resetAllData);
-
-    document.getElementById('closeAdminGateModal').addEventListener('click', closeAdminGateModal);
-    document.getElementById('adminGateModal').addEventListener('click', (e) => {
-      if (e.target.id === 'adminGateModal') closeAdminGateModal();
-    });
-
-    document.getElementById('footerBrandTrigger').addEventListener('click', () => {
-      footerClickCount += 1;
-      clearTimeout(footerClickTimer);
-      footerClickTimer = setTimeout(() => { footerClickCount = 0; }, 900);
-      if (footerClickCount >= 3) {
-        footerClickCount = 0;
-        openAdminGateModal();
-      }
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
-        e.preventDefault();
-        openAdminGateModal();
-      }
-    });
-
-    const searchParams = new URLSearchParams(window.location.search);
-    const hashRaw = (window.location.hash || '').replace(/^#/, '');
-    const hashParams = new URLSearchParams(hashRaw.includes('=') ? hashRaw : '');
-    const getParam = (k) => searchParams.get(k) || hashParams.get(k) || null;
-    const invitedByRef = getParam('ref');
-    const invitedParentId = getParam('p');
-    const shortSunnahId = getParam('s') || getParam('sunnah');
-    if (getParam('admin') === '1') openAdminGateModal();
-    if (invitedByRef) state.invitedByRef = invitedByRef;
-    if (invitedParentId) state.invitedParentId = invitedParentId;
-    if (shortSunnahId) {
-      const matched = getAllSunan().find((s) => s.id === shortSunnahId || s.id.includes(shortSunnahId));
-      state.selectedSunnahId = matched ? matched.id : shortSunnahId;
-      saveState();
-      setTimeout(() => openPanelModal('chainModal'), 60);
-    } else if (invitedByRef || invitedParentId) {
-      saveState();
-    }
-
-    applyNightMode();
-    applySincerityMode();
-    populateTreeSelector();
-    renderSunan();
-    renderChainTree();
+    saveState();
+    e.target.reset();
     renderLegacy();
-    renderPendingUserBox();
+    showToast("تم إنشاء سلسلة الصدقة الجارية.");
+  });
+});
+window.copyInviteLink = function() {
+  var _a2;
+  const all = getAllSunan();
+  const sunnah = all.find((s) => s.id === state.selectedSunnahId) || all[0] || DEFAULT_SUNAN[0];
+  const nodes = state.chains && state.chains[sunnah.id] || [];
+  const mine = state.currentUser ? nodes.find((n) => n.ownerId === state.currentUser.id) : null;
+  const parentId = mine ? mine.id : ((_a2 = nodes[nodes.length - 1]) == null ? void 0 : _a2.id) || null;
+  const url = buildCompactChainUrl(sunnah.id, parentId);
+  const shareText = "سلسلة إحياء سنّة: ".concat(sunnah.title, "\n").concat(url);
+  copyTextReliable(shareText, "تم نسخ رابط الدعوة: " + url);
+};
+document.getElementById("copyInviteBtn").addEventListener("click", copyInviteLink);
+document.getElementById("userAuthBtn").addEventListener("click", () => openUserAuthModal("login"));
+document.getElementById("closeUserAuthModal").addEventListener("click", closeUserAuthModal);
+document.getElementById("userAuthModal").addEventListener("click", (e) => {
+  if (e.target.id === "userAuthModal") closeUserAuthModal();
+});
+document.getElementById("userLoginForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const email = document.getElementById("ulEmail").value.trim().toLowerCase();
+  const pass = document.getElementById("ulPassword").value.trim();
+  if (email === ADMIN_EMAIL && pass === ADMIN_CODE) {
+    state.adminAuthenticated = true;
+    state.currentUser = { id: "admin_root", name: ADMIN_NAME, email: ADMIN_EMAIL, hidePublic: false, role: "admin" };
+    saveState();
+    closeUserAuthModal();
     renderUserAuthModal();
+    openAdminGateModal();
+    showToast("تم تسجيل دخول الإدارة.");
+    return;
+  }
+  const found = (state.users || []).find((u) => u.email === email && u.password === pass);
+  if (!found) {
+    showToast("بيانات الدخول غير صحيحة.");
+    return;
+  }
+  state.currentUser = { id: found.id, name: found.name, email: found.email, hidePublic: Boolean(found.hidePublic) };
+  saveState();
+  renderUserAuthModal();
+  const fn = pendingAuthAction;
+  closeUserAuthModal();
+  showToast("مرحبًا ".concat(found.name, "."));
+  if (typeof fn === "function") fn();
+});
+document.getElementById("userRegisterForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = document.getElementById("urName").value.trim();
+  const email = document.getElementById("urEmail").value.trim().toLowerCase();
+  const password = document.getElementById("urPassword").value.trim();
+  const hidePublic = document.getElementById("urHidePublic").checked;
+  const id = "u_" + btoa(unescape(encodeURIComponent(email))).replace(/=/g, "");
+  state.users = state.users || [];
+  const existingIdx = state.users.findIndex((u) => u.email === email);
+  const userObj = { id, name, email, password, hidePublic };
+  if (existingIdx >= 0) state.users[existingIdx] = userObj;
+  else state.users.push(userObj);
+  state.currentUser = { id, name, email, hidePublic };
+  saveState();
+  renderUserAuthModal();
+  const fn = pendingAuthAction;
+  closeUserAuthModal();
+  showToast("تم إنشاء الحساب ومرحبًا ".concat(name, "."));
+  if (typeof fn === "function") fn();
+});
+document.getElementById("sendRecoveryCodeBtn").addEventListener("click", async () => {
+  const email = (document.getElementById("recEmail").value || "").trim().toLowerCase();
+  if (!email) return showToast("أدخل البريد الإلكتروني المسجل أولًا.");
+  const code = String(Math.floor(1e5 + Math.random() * 9e5));
+  state.recoveryCodes = state.recoveryCodes || {};
+  state.recoveryCodes[email] = { code, expires: Date.now() + 15 * 60 * 1e3 };
+  saveState();
+  let sentViaSupabase = false;
+  try {
+    if (window.supabaseClient && window.supabaseClient.auth && typeof window.supabaseClient.auth.resetPasswordForEmail === "function") {
+      const { error } = await window.supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo: location.origin + location.pathname
+      });
+      if (!error) sentViaSupabase = true;
+    }
+  } catch (e) {
+  }
+  if (sentViaSupabase) {
+    document.getElementById("recCodeHint").textContent = "تم إرسال رابط/رمز الاستعادة إلى بريدك. (رمز التحقق الفوري في حال عدم وصوله: ".concat(code, ")");
+    showToast("تم إرسال رسالة الاستعادة إلى البريد الإلكتروني.");
+  } else {
+    document.getElementById("recCodeHint").textContent = "تعذّر الإرسال التلقائي عبر البريد؛ استخدم رمز التحقق الفوري: ".concat(code);
+    showToast("تم توليد رمز الاستعادة الفوري.");
+  }
+});
+document.getElementById("userRecoveryForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const email = (document.getElementById("recEmail").value || "").trim().toLowerCase();
+  const code = (document.getElementById("recCode").value || "").trim();
+  const newPass = (document.getElementById("recNewPassword").value || "").trim();
+  const entry = (state.recoveryCodes || {})[email];
+  let verifiedOtp = false;
+  try {
+    if (window.supabaseClient && window.supabaseClient.auth && typeof window.supabaseClient.auth.verifyOtp === "function") {
+      const { data, error } = await window.supabaseClient.auth.verifyOtp({ email, token: code, type: "recovery" });
+      if (!error && data && data.session) {
+        verifiedOtp = true;
+        await window.supabaseClient.auth.updateUser({ password: newPass });
+      }
+    }
+  } catch (e2) {
+  }
+  const localValid = Boolean(entry && entry.code === code && Date.now() <= entry.expires);
+  if (!verifiedOtp && !localValid) {
+    return showToast("رمز الاستعادة غير صحيح أو منتهي الصلاحية.");
+  }
+  state.users = state.users || [];
+  let user = state.users.find((u) => u.email === email);
+  if (!user) {
+    const id = "u_" + btoa(unescape(encodeURIComponent(email))).replace(/=/g, "");
+    user = { id, name: email.split("@")[0], email, password: newPass, hidePublic: false };
+    state.users.push(user);
+  } else {
+    user.password = newPass;
+  }
+  if (entry) delete state.recoveryCodes[email];
+  saveState();
+  showToast("تم تحديث كلمة المرور بنجاح، يمكنك الدخول الآن.");
+  switchAuthTab("login");
+});
+(_c = document.getElementById("markMessagesReadBtn")) == null ? void 0 : _c.addEventListener("click", () => {
+  if (!state.currentUser) return;
+  (state.messages || []).forEach((m) => {
+    if (m.to === "all" || m.to === state.currentUser.email.toLowerCase()) m.read = true;
+  });
+  saveState();
+  renderUserAuthModal();
+});
+document.getElementById("userLogoutBtn").addEventListener("click", () => {
+  state.currentUser = null;
+  state.adminAuthenticated = false;
+  if (typeof renderAdminPanel === "function") renderAdminPanel();
+  saveState();
+  renderUserAuthModal();
+  showToast("تم تسجيل الخروج.");
+});
+document.getElementById("adminLoginForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const email = document.getElementById("adminEmail").value.trim().toLowerCase();
+  const code = document.getElementById("adminCode").value.trim();
+  if (email === ADMIN_EMAIL && code === ADMIN_CODE) {
+    state.adminAuthenticated = true;
+    state.currentUser = { id: "admin_root", name: ADMIN_NAME, email: ADMIN_EMAIL, hidePublic: false, role: "admin" };
+    saveState();
     renderAdminPanel();
-    updateGlobalCounters();
-  </script>
+    renderUserAuthModal();
+    showToast("تم فتح لوحة الإدارة.");
+  } else {
+    showToast("بيانات الدخول الإدارية غير صحيحة.");
+  }
+});
+document.getElementById("adminLogoutBtn").addEventListener("click", () => {
+  state.adminAuthenticated = false;
+  if (state.currentUser && state.currentUser.id === "admin_root") state.currentUser = null;
+  saveState();
+  renderAdminPanel();
+});
+function resetAllData() {
+  const keepAuth = state.adminAuthenticated;
+  const keepUser = state.currentUser;
+  const keepUsers = state.users;
+  state = initialState();
+  state.adminAuthenticated = keepAuth;
+  state.currentUser = keepUser;
+  state.users = keepUsers || [];
+  saveState();
+  populateTreeSelector();
+  renderSunan();
+  renderChainTree();
+  renderLegacy();
+  renderPendingUserBox();
+  renderUserAuthModal();
+  renderAdminPanel();
+  updateGlobalCounters();
+  showToast("تمت إعادة تصفير البيانات المحلية إلى 0.");
+}
+document.getElementById("resetAllBtn").addEventListener("click", resetAllData);
+document.getElementById("adminResetLocalBtn").addEventListener("click", resetAllData);
+document.getElementById("closeAdminGateModal").addEventListener("click", closeAdminGateModal);
+document.getElementById("adminGateModal").addEventListener("click", (e) => {
+  if (e.target.id === "adminGateModal") closeAdminGateModal();
+});
+document.getElementById("footerBrandTrigger").addEventListener("click", () => {
+  footerClickCount += 1;
+  clearTimeout(footerClickTimer);
+  footerClickTimer = setTimeout(() => {
+    footerClickCount = 0;
+  }, 900);
+  if (footerClickCount >= 3) {
+    footerClickCount = 0;
+    openAdminGateModal();
+  }
+});
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "a") {
+    e.preventDefault();
+    openAdminGateModal();
+  }
+});
+const searchParams = new URLSearchParams(window.location.search);
+const hashRaw = (window.location.hash || "").replace(/^#/, "");
+const hashParams = new URLSearchParams(hashRaw.includes("=") ? hashRaw : "");
+const getParam = (k) => searchParams.get(k) || hashParams.get(k) || null;
+const invitedByRef = getParam("ref");
+const invitedParentId = getParam("p");
+const shortSunnahId = getParam("s") || getParam("sunnah");
+if (getParam("admin") === "1") openAdminGateModal();
+if (invitedByRef) state.invitedByRef = invitedByRef;
+if (invitedParentId) state.invitedParentId = invitedParentId;
+if (shortSunnahId) {
+  const matched = getAllSunan().find((s) => s.id === shortSunnahId || s.id.includes(shortSunnahId));
+  state.selectedSunnahId = matched ? matched.id : shortSunnahId;
+  saveState();
+  setTimeout(() => openPanelModal("chainModal"), 60);
+} else if (invitedByRef || invitedParentId) {
+  saveState();
+}
+applyNightMode();
+applySincerityMode();
+populateTreeSelector();
+renderSunan();
+renderChainTree();
+renderLegacy();
+renderPendingUserBox();
+renderUserAuthModal();
+renderAdminPanel();
+updateGlobalCounters();
+</script>
 <!-- إصلاح أحيها: الربط بقاعدة البيانات ولوحة الإدارة -->
 <script>
   // تشغيل مراقبات النصوص مرة واحدة لكل إطار بدل كل تغيير، حتى لا تُثقل الصفحة وتُبطئ الأزرار على الجوالات
@@ -2173,7 +1982,7 @@ if (typeof renderAdminPanel === 'function') renderAdminPanel();
     };
   };
 </script>
-<script src="./ahyeha-fix.js?v=20261226"></script>
+<script src="./ahyeha-fix.js?v=20261226b"></script>
 <script>
 (() => {
   const OLD_TEXT = '«أحيها» منصة تفاعلية حيّة لإحياء السنن النبوية التي قلَّ العمل بها أو اندثرت، في سلسلةٍ إحياء متصلة من محييها، لتكون بابًا للأجر الجاري إن شاء الله، وميزانًا يُحفظ فيه أثر كل قلبٍ عمل بها وعلّمها غيره.';
@@ -2204,70 +2013,53 @@ if (typeof renderAdminPanel === 'function') renderAdminPanel();
 </script>
 <script>
 (() => {
-  const TARGET = 'سلاسل إحياء متصلة';
+  const TARGET = "سلاسل إحياء متصلة";
   const REMOVE_PHRASE = /توثيق\s*علمي\s*وخصوصية\s*تامة/g;
-
   const cleanBadge = () => {
+    var _a;
     const root = document.body || document.documentElement;
     if (!root) return;
-
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     const nodes = [];
     let node;
-    while ((node = walker.nextNode())) {
+    while (node = walker.nextNode()) {
       nodes.push(node);
     }
-
     for (const n of nodes) {
-      const val = n.nodeValue || '';
-
-      // 1) إذا كانت الجملتان في نفس العقدة النصية
+      const val = n.nodeValue || "";
       if (val.includes(TARGET) && /توثيق\s*علمي/.test(val)) {
-        n.nodeValue = val
-          .replace(/•?\s*توثيق\s*علمي\s*وخصوصية\s*تامة/g, '')
-          .replace(/\s*[•·\-–—|]+\s*$/, '')
-          .trimEnd();
+        n.nodeValue = val.replace(/•?\s*توثيق\s*علمي\s*وخصوصية\s*تامة/g, "").replace(/\s*[•·\-–—|]+\s*$/, "").trimEnd();
         continue;
       }
-
-      // 2) إذا كانت "توثيق علمي وخصوصية تامة" في عنصر مستقل
       if (REMOVE_PHRASE.test(val)) {
         const parent = n.parentElement;
-        if (parent && parent.textContent.replace(REMOVE_PHRASE, '').replace(/[•·\s]/g, '') === '') {
-          // حذف العنصر السابق إذا كان مجرد نقطة فاصلة "•"
+        if (parent && parent.textContent.replace(REMOVE_PHRASE, "").replace(/[•·\s]/g, "") === "") {
           const prev = parent.previousElementSibling;
-          if (prev && /^[•·\-–—|]+$/.test((prev.textContent || '').trim())) {
+          if (prev && /^[•·\-–—|]+$/.test((prev.textContent || "").trim())) {
             prev.remove();
           }
           parent.remove();
         } else {
-          n.nodeValue = val
-            .replace(/•?\s*توثيق\s*علمي\s*وخصوصية\s*تامة/g, '')
-            .replace(/^\s*[•·\-–—|]+\s*/, '')
-            .trim();
+          n.nodeValue = val.replace(/•?\s*توثيق\s*علمي\s*وخصوصية\s*تامة/g, "").replace(/^\s*[•·\-–—|]+\s*/, "").trim();
         }
         continue;
       }
-
-      // 3) حذف النقطة الفاصلة "•" فقط إذا كانت في عنصر مستقل بعد "سلاسل إحياء متصلة"
       if (/^[•·]+$/.test(val.trim())) {
         const el = n.parentElement;
-        const containerText = el?.parentElement?.textContent || '';
+        const containerText = ((_a = el == null ? void 0 : el.parentElement) == null ? void 0 : _a.textContent) || "";
         if (containerText.includes(TARGET) && el) {
           el.remove();
         } else {
-          n.nodeValue = '';
+          n.nodeValue = "";
         }
       }
     }
   };
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', cleanBadge, { once: true });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", cleanBadge, { once: true });
   } else {
     cleanBadge();
   }
-
   new MutationObserver(ahThrottle(cleanBadge)).observe(document.body || document.documentElement, {
     childList: true,
     subtree: true
