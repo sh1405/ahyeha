@@ -1054,18 +1054,65 @@
 
     function copyTextReliable(text, toastMsg) {
       const done = () => showToast(toastMsg);
-      const manual = () => {
-        // إذا منع المتصفح النسخ (بعض الجوالات ومتصفحات واتساب وإنستغرام) نعرض الرابط لنسخه يدويًا
-        if (fallbackCopy(text)) { done(); return; }
-        try { window.prompt('انسخ الرابط من هنا:', text); } catch (e) { showToast(text); }
+      const copyOrShow = () => {
+        try {
+          if (navigator.clipboard && window.isSecureContext && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(text).then(done).catch(() => { if (fallbackCopy(text)) done(); else showInviteBox(text); });
+            return;
+          }
+        } catch (e) {}
+        if (fallbackCopy(text)) done(); else showInviteBox(text);
       };
+      // في الجوالات: نفتح قائمة المشاركة (واتساب، رسائل...) وهي تعمل حتى لو منع المتصفح النسخ
       try {
-        if (navigator.clipboard && window.isSecureContext && typeof navigator.clipboard.writeText === 'function') {
-          navigator.clipboard.writeText(text).then(done).catch(manual);
+        if (navigator.share && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '')) {
+          navigator.share({ text: text }).catch((err) => {
+            if (err && err.name === 'AbortError') return; // المستخدم أغلق القائمة بنفسه
+            showInviteBox(text);
+          });
           return;
         }
       } catch (e) {}
-      manual();
+      copyOrShow();
+    }
+
+    // نافذة داخل الصفحة تعرض رابط الدعوة مع زر نسخ وزر واتساب، بدل نوافذ المتصفح التي تمنعها بعض التطبيقات
+    function showInviteBox(text) {
+      let box = document.getElementById('ahInviteBox');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'ahInviteBox';
+        box.setAttribute('dir', 'rtl');
+        box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;';
+        box.innerHTML = '<div style="background:#fffdf8;border-radius:20px;max-width:420px;width:100%;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.25);font-family:inherit">'
+          + '<div style="font-weight:700;font-size:16px;margin-bottom:8px;color:#1f2937">رابط الدعوة</div>'
+          + '<div style="font-size:13px;color:#57534e;margin-bottom:10px">أرسل هذا الرابط لمن تحب، أو انسخه بالضغط المطوّل عليه.</div>'
+          + '<textarea id="ahInviteText" readonly style="width:100%;min-height:96px;font-size:16px;padding:10px;border:1px solid #e7dcc8;border-radius:12px;direction:rtl;resize:none;-webkit-user-select:text;user-select:text"></textarea>'
+          + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'
+          + '<a id="ahInviteWa" target="_blank" rel="noopener" style="flex:1;text-align:center;background:#16a34a;color:#fff;padding:10px;border-radius:12px;font-weight:600;font-size:14px;text-decoration:none">إرسال عبر واتساب</a>'
+          + '<button id="ahInviteCopy" type="button" style="flex:1;background:#fef3c7;border:1px solid #fcd34d;color:#78350f;padding:10px;border-radius:12px;font-weight:600;font-size:14px;cursor:pointer">نسخ</button>'
+          + '<button id="ahInviteClose" type="button" style="flex-basis:100%;background:transparent;border:0;color:#57534e;padding:8px;font-size:14px;cursor:pointer">إغلاق</button>'
+          + '</div></div>';
+        document.body.appendChild(box);
+        box.addEventListener('click', (e) => { if (e.target === box) box.style.display = 'none'; });
+        box.querySelector('#ahInviteClose').addEventListener('click', () => { box.style.display = 'none'; });
+        box.querySelector('#ahInviteCopy').addEventListener('click', () => {
+          const t = box.querySelector('#ahInviteText');
+          const val = t.value;
+          const ok = () => showToast('تم نسخ رابط الدعوة');
+          const sel = () => { t.focus(); t.select(); try { t.setSelectionRange(0, val.length); } catch (e) {} return document.execCommand && document.execCommand('copy'); };
+          try {
+            if (navigator.clipboard && window.isSecureContext) {
+              navigator.clipboard.writeText(val).then(ok).catch(() => { if (sel()) ok(); else showToast('اضغط على الرابط ضغطة مطوّلة ثم اختر نسخ'); });
+              return;
+            }
+          } catch (e) {}
+          if (sel()) ok(); else showToast('اضغط على الرابط ضغطة مطوّلة ثم اختر نسخ');
+        });
+      }
+      box.querySelector('#ahInviteText').value = text;
+      box.querySelector('#ahInviteWa').href = 'https://wa.me/?text=' + encodeURIComponent(text);
+      box.style.display = 'flex';
     }
 
     function fallbackCopy(text) {
